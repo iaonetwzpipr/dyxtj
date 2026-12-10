@@ -293,7 +293,8 @@
       <h2>📖 怎么用？</h2>
       <p>1️⃣ <b>单点打卡：</b>点一下灰色的格子，它会变蓝点亮。</p>
       <p>2️⃣ <b>记录收益：</b>再点一下蓝格子，顶部可以切换“金币”和“星光棒”，选好点完成。</p>
-      <p>3️⃣ <b>极速防丢：</b>点一下底部的 <span class="backup-hl">📋 复制备份</span>，发到微信里。哪天被清空了，把文字复制下来，点 <span class="backup-hl">📥 恢复进度</span> 粘贴进去即可。</p>
+      <p>3️⃣ <b>自动跨天：</b>每天第一次打开，它会自动清空格子记录。但你的“初始金币”会保留，方便计算昨天的余额。</p>
+      <p>4️⃣ <b>极速防丢：</b>点一下底部的 <span class="backup-hl">📋 复制备份</span>，发到微信里。哪天被清空了，把文字复制下来，点 <span class="backup-hl">📥 恢复进度</span> 粘贴进去即可。</p>
       <button class="btn-got-it" id="btnCloseHelp">知道啦</button>
     </div>
   </div>
@@ -343,11 +344,19 @@
   const btnRestore = document.getElementById('btnRestore');
 
   let currentEditBox = null;
-  let appData = { boxes: {}, initialGold: 0 };
+  let appData = { boxes: {}, initialGold: 0, lastDate: "" };
+
+  function getTodayStr() {
+    const d = new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 
   function saveData() {
     const dataStr = JSON.stringify(appData);
-    try { localStorage.setItem('douyu_data_v12', dataStr); } catch(e) {}
+    try { localStorage.setItem('douyu_data_v14', dataStr); } catch(e) {}
     try { window.name = "DOUYU_" + dataStr; } catch(e) {}
     try { history.replaceState(null, null, "#" + encodeURIComponent(dataStr)); } catch(e) {}
   }
@@ -362,15 +371,31 @@
     }
     if (!data) {
       try {
-        const saved = localStorage.getItem('douyu_data_v12');
+        const saved = localStorage.getItem('douyu_data_v14');
         if (saved) data = JSON.parse(saved);
       } catch(e) {}
     }
+
     if (data) {
-      if (data.boxes !== undefined) appData = data; 
-      else appData.boxes = data;
+      if (data.boxes !== undefined) {
+        appData = data; 
+      } else {
+        appData.boxes = data;
+      }
+    }
+
+    const today = getTodayStr();
+    if (appData.lastDate !== today) {
+      // 只清空格子，保留 initialGold
+      appData = { 
+        boxes: {}, 
+        initialGold: appData.initialGold || 0, 
+        lastDate: today 
+      };
+      saveData();
     }
   }
+  
   loadData();
 
   for (let i = 1; i <= TOTAL; i++) {
@@ -509,7 +534,8 @@
 
   clearBtn.addEventListener('click', () => {
     if(confirm("确定要清空所有记录并重置初始金币吗？")) {
-      appData = { boxes: {}, initialGold: 0 };
+      const today = getTodayStr();
+      appData = { boxes: {}, initialGold: 0, lastDate: today };
       grid.querySelectorAll('.btn').forEach(b => renderButtonContent(b, b.dataset.index));
       saveData();
       updateStats();
@@ -537,6 +563,7 @@
         const newData = JSON.parse(str);
         if (newData.boxes !== undefined) {
           appData = newData;
+          appData.lastDate = getTodayStr(); 
           grid.querySelectorAll('.btn').forEach(b => renderButtonContent(b, b.dataset.index));
           saveData();
           updateStats();
