@@ -50,24 +50,26 @@
   .profit-text { font-size: 14px; font-weight: bold; color: #10b981; text-align: center; margin-top: 5px; }
   .profit-text.negative { color: #ef4444; }
   
+  /* 50个打卡格子 */
   .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: min(720px, 100%); }
   @media (max-width: 560px) { .grid { grid-template-columns: repeat(5, 1fr); } }
   .btn {
     aspect-ratio: 1 / 1; border: 2px solid var(--btn-border); border-radius: 10px; background: var(--btn-bg); color: var(--btn-text);
     font-size: 16px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px;
-    transition: all 0.15s;
+    transition: all 0.15s; -webkit-tap-highlight-color: transparent;
   }
   .btn.active { background: var(--btn-active-bg); border-color: var(--btn-active-border); color: var(--btn-active-text); }
   
   body.locked .btn, body.locked .initial-gold-btn, body.locked .final-gold-btn, body.locked .ledger-toggle { pointer-events: none; opacity: 0.7; }
+  
   .coin-tag, .star-tag, .time-tag { font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 4px; margin-top: 1px; line-height: 1.2; }
   .coin-tag { color: #b45309; background: #fef3c7; }
   .star-tag { color: #6d28d9; background: #ede9fe; }
-  .time-tag { color: rgba(0,0,0,0.5); font-size: 8px; margin-top: 2px; } /* 时间显示在下方 */
+  .time-tag { color: rgba(0,0,0,0.5); font-size: 8px; margin-top: 2px; }
   body.dark-mode .time-tag { color: rgba(255,255,255,0.6); }
   
   .control-panel { display: flex; gap: 8px; margin-top: 28px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 400px; }
-  .btn-action { flex: 1; min-width: 80px; padding: 12px 5px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; }
+  .btn-action { flex: 1; min-width: 80px; padding: 12px 5px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .btn-clear { background: #ef4444; color: #fff; }
   .btn-history { background: #8b5cf6; color: #fff; }
   .btn-lock { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
@@ -88,14 +90,15 @@
 
   .btn-close { margin-top: 15px; background: #334155; color: #fff; border: none; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; }
 
+  /* 紧凑的网格选择面板 */
   .number-container { width: 100%; max-width: 500px; margin: 0 auto; background: var(--panel-bg); border-radius: 12px; border: 1px solid var(--panel-border); overflow: hidden; }
-  .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--panel-border); }
+  .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: var(--panel-border); padding: 2px; }
   @media (min-width: 600px) { .number-grid { grid-template-columns: repeat(10, 1fr); } }
   
   .num-btn {
     background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
     cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 12px 0;
-    transition: background 0.2s;
+    transition: background 0.2s; -webkit-tap-highlight-color: transparent;
   }
   .num-btn.clicked { background: #38bdf8; color: #0f172a; z-index: 2; position: relative; }
   .num-btn.clicked-star { background: #a78bfa; color: #fff; z-index: 2; position: relative; }
@@ -103,7 +106,7 @@
   .batch-content { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; max-width: 350px; margin: 40px auto; text-align: center; color: var(--text); }
   .batch-content h2 { margin-top: 0; color: #f59e0b; font-size: 18px; }
   .batch-options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
-  .batch-opt-btn { background: var(--bg); border: 1px solid var(--panel-border); color: var(--text); padding: 10px 20px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; flex: 1; min-width: 80px; }
+  .batch-opt-btn { background: var(--bg); border: 1px solid var(--panel-border); color: var(--text); padding: 10px 20px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; flex: 1; min-width: 80px; -webkit-tap-highlight-color: transparent; }
   .batch-opt-btn:active { background: #f59e0b; color: #fff; }
   .batch-custom { display: flex; gap: 10px; margin-top: 15px; }
   .batch-custom input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--bg); color: var(--text); font-size: 16px; text-align: center; outline: none; }
@@ -171,7 +174,7 @@
   <div class="modal-overlay" id="helpModal">
     <div class="help-content">
       <h2>📖 怎么用？</h2>
-      <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。长按 1 秒直接取消。</p>
+      <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。长按 1 秒直接取消（防误触）。</p>
       <p>2️⃣ <b>批量补录：</b>点🔢批量，一键补多个空格子。</p>
       <p>3️⃣ <b>手动对账：</b>点小账本里的“结算”，填最终余额，利润立刻算准。</p>
       <p>4️⃣ <b>历史战绩：</b>只有跨天才会自动归档昨天数据。</p>
@@ -224,6 +227,11 @@
   </div>
 
 <script>
+  // ==========================================
+  // 🚨 留好的接口：以后第二个网站做好了，把网址填在下面的引号里！
+  const NEXT_SITE_URL = ""; 
+  // ==========================================
+
   const TOTAL = 50;
   const grid = document.getElementById('grid');
   const countEl = document.getElementById('count');
@@ -271,9 +279,6 @@
   let currentEditBox = null;
   let appData = { boxes: {}, initialGold: 0, finalGold: null, lastDate: "", isLocked: false, isLight: true, history: [] };
 
-  let pressTimer = null;
-  let isLongPress = false;
-
   function getTodayStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -286,7 +291,7 @@
 
   function saveData() {
     const dataStr = JSON.stringify(appData);
-    try { localStorage.setItem('douyu_data_v22', dataStr); } catch(e) {}
+    try { localStorage.setItem('douyu_data_v24', dataStr); } catch(e) {}
     try { window.name = "DOUYU_" + dataStr; } catch(e) {}
     try { history.replaceState(null, null, "#" + encodeURIComponent(dataStr)); } catch(e) {}
   }
@@ -300,7 +305,7 @@
       try { data = JSON.parse(window.name.replace("DOUYU_", "")); } catch(e) {}
     }
     if (!data) {
-      try { const saved = localStorage.getItem('douyu_data_v22'); if (saved) data = JSON.parse(saved); } catch(e) {}
+      try { const saved = localStorage.getItem('douyu_data_v24'); if (saved) data = JSON.parse(saved); } catch(e) {}
     }
     if (data) {
       if (data.boxes !== undefined) appData = { ...appData, ...data };
@@ -313,7 +318,7 @@
       const oldGold = appData.initialGold || 0;
       const hadData = appData.lastDate !== "";
       if (hadData && Object.keys(appData.boxes).length > 0) {
-        archiveData(); // 只有跨天才会归档
+        archiveData();
       }
       appData.boxes = {}; 
       appData.initialGold = oldGold;
@@ -353,16 +358,30 @@
   loadData();
   updateStats();
 
+  // --- 终极触控逻辑（修复轻扫误触 + 按住延时判定）---
   for (let i = 1; i <= TOTAL; i++) {
     const b = document.createElement('button');
     b.className = 'btn';
     b.dataset.index = i;
     renderButtonContent(b, i);
     
+    let startX = 0, startY = 0;
+    let pressTimer = null;
+    let clickTimer = null;
+    let isLongPress = false;
+    let isScrolling = false;
+
     b.addEventListener('touchstart', (e) => {
       if (document.body.classList.contains('locked')) return;
+      const touch = e.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
       isLongPress = false;
+      isScrolling = false;
+
+      // 长按 1 秒取消
       pressTimer = setTimeout(() => {
+        if (isScrolling) return;
         isLongPress = true;
         if (appData.boxes[i]) {
           if (navigator.vibrate) navigator.vibrate(50);
@@ -375,11 +394,29 @@
       }, 1000);
     }, {passive: true});
 
+    b.addEventListener('touchmove', (e) => {
+      if (document.body.classList.contains('locked')) return;
+      const touch = e.touches[0];
+      const dx = Math.abs(touch.clientX - startX);
+      const dy = Math.abs(touch.clientY - startY);
+      
+      if (dx > 15 || dy > 15) {
+        isScrolling = true;
+        clearTimeout(pressTimer);
+      }
+    }, {passive: true});
+
     b.addEventListener('touchend', (e) => {
       clearTimeout(pressTimer);
-      if (!isLongPress && !document.body.classList.contains('locked')) {
+      
+      // 核心防误触：如果滑动过，或者长按触发了，或者按的时间太短（小于0.15秒），都算误触
+      if (isLongPress || isScrolling || document.body.classList.contains('locked')) return;
+      
+      // 用 150ms 延迟来区分“轻扫”和“真点击”
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
         if (!appData.boxes[i]) {
-          appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() }; // 记录时间
+          appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() };
           b.classList.add('active');
           renderButtonContent(b, i);
           saveData();
@@ -387,9 +424,10 @@
         } else {
           openNumberModal(i);
         }
-      }
+      }, 150); // 150ms防误触
     });
 
+    // 鼠标点击（电脑端）
     b.addEventListener('mousedown', (e) => {
       if (document.body.classList.contains('locked')) return;
       isLongPress = false;
@@ -409,7 +447,7 @@
       clearTimeout(pressTimer);
       if (!isLongPress && !document.body.classList.contains('locked')) {
         if (!appData.boxes[i]) {
-          appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() }; // 记录时间
+          appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() };
           b.classList.add('active');
           renderButtonContent(b, i);
           saveData();
@@ -423,6 +461,7 @@
     grid.appendChild(b);
   }
 
+  // 生成紧凑的金币网格
   for (let i = 1; i <= 100; i++) {
     const nb = document.createElement('button');
     nb.className = 'num-btn';
@@ -442,6 +481,7 @@
     coinGrid.appendChild(nb);
   }
 
+  // 生成紧凑的星光棒网格
   for (let i = 0; i <= 50; i++) {
     const nb = document.createElement('button');
     nb.className = 'num-btn';
@@ -470,16 +510,11 @@
       btn.classList.add('active');
       let html = `<span>${index}</span>`;
       
-      // 渲染小标签（金币和星光棒）
       let tagHtml = '';
       if (data.coin > 0) tagHtml += `<div class="coin-tag">+${data.coin}</div>`;
       if (data.star > 0) tagHtml += `<div class="star-tag">✨${data.star}</div>`;
+      if (data.time) tagHtml += `<div class="time-tag">${data.time}</div>`;
       
-      // 渲染时间（如果有时长）
-      if (data.time) {
-        tagHtml += `<div class="time-tag">${data.time}</div>`;
-      }
-
       btn.innerHTML = html + tagHtml;
     }
   }
@@ -528,6 +563,23 @@
     const keys = Object.keys(appData.boxes);
     countEl.textContent = keys.length;
     
+    // --- 满 50 个弹窗跳转逻辑 ---
+    if (keys.length >= TOTAL && !appData.isCompletedAlert) {
+      appData.isCompletedAlert = true;
+      saveData();
+      if (NEXT_SITE_URL && NEXT_SITE_URL.trim() !== "") {
+        if(confirm("🎉 恭喜！今日 50 个包已全部收网！\n\n是否前往下一页开启新任务？")) {
+          window.location.href = NEXT_SITE_URL;
+        }
+      } else {
+        alert("🎉 恭喜！今日 50 个包已全部收网！");
+      }
+    } else if (keys.length < TOTAL && appData.isCompletedAlert) {
+      appData.isCompletedAlert = false;
+      saveData();
+    }
+    // ---------------------------
+
     const percent = (keys.length / TOTAL) * 100;
     progressBar.style.width = `${percent}%`;
     remainText.textContent = `还剩 ${TOTAL - keys.length} 个`;
@@ -623,6 +675,7 @@
       appData.boxes = {};
       appData.initialGold = 0;
       appData.finalGold = null;
+      appData.isCompletedAlert = false;
       appData.lastDate = today;
       grid.querySelectorAll('.btn').forEach(b => renderButtonContent(b, b.dataset.index));
       saveData(); updateStats();
@@ -678,7 +731,7 @@
     for (let i = 1; i <= TOTAL; i++) {
       if (added >= count) break;
       if (!appData.boxes[i]) {
-        appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() }; // 批量补录也会记时间
+        appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() };
         const b = grid.querySelector(`.btn[data-index="${i}"]`);
         if (b) {
           b.classList.add('active');
