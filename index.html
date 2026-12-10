@@ -43,13 +43,13 @@
   .ledger-toggle { text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer; margin-top: 4px; padding: 4px; }
   .ledger-area { display: none; flex-direction: column; gap: 8px; background: var(--bg); padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--panel-border); }
   .ledger-area.show { display: flex; }
-  
+  
   .ledger-btn-group { display: flex; gap: 8px; }
   .initial-gold-btn, .final-gold-btn { flex: 1; background: var(--panel-border); color: var(--text); border: 1px dashed var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
-  
+  
   .profit-text { font-size: 14px; font-weight: bold; color: #10b981; text-align: center; margin-top: 5px; }
   .profit-text.negative { color: #ef4444; }
-  
+  
   .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: min(720px, 100%); }
   @media (max-width: 560px) { .grid { grid-template-columns: repeat(5, 1fr); } }
   .btn {
@@ -58,14 +58,14 @@
     transition: all 0.15s;
   }
   .btn.active { background: var(--btn-active-bg); border-color: var(--btn-active-border); color: var(--btn-active-text); }
-  
+  
   body.locked .btn, body.locked .initial-gold-btn, body.locked .final-gold-btn, body.locked .ledger-toggle { pointer-events: none; opacity: 0.7; }
   .coin-tag, .star-tag, .time-tag { font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 4px; margin-top: 1px; line-height: 1.2; }
   .coin-tag { color: #b45309; background: #fef3c7; }
   .star-tag { color: #6d28d9; background: #ede9fe; }
   .time-tag { color: rgba(0,0,0,0.5); font-size: 8px; margin-top: 2px; } /* 时间显示在下方 */
   body.dark-mode .time-tag { color: rgba(255,255,255,0.6); }
-  
+  
   .control-panel { display: flex; gap: 8px; margin-top: 28px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 400px; }
   .btn-action { flex: 1; min-width: 80px; padding: 12px 5px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; }
   .btn-clear { background: #ef4444; color: #fff; }
@@ -80,7 +80,7 @@
   .modal-overlay.show { display: flex; }
   .modal-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
   .modal-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #fff; }
-  
+  
   .tab-container { display: flex; background: #1e293b; border-radius: 12px; overflow: hidden; width: 100%; max-width: 400px; border: 1px solid #334155; }
   .tab-btn { flex: 1; padding: 12px; background: transparent; border: none; color: #94a3b8; font-size: 15px; font-weight: bold; cursor: pointer; }
   .tab-btn.active { background: #38bdf8; color: #0f172a; }
@@ -91,9 +91,9 @@
   .number-container { width: 100%; max-width: 500px; margin: 0 auto; background: var(--panel-bg); border-radius: 12px; border: 1px solid var(--panel-border); overflow: hidden; }
   .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--panel-border); }
   @media (min-width: 600px) { .number-grid { grid-template-columns: repeat(10, 1fr); } }
-  
+  
   .num-btn {
-    background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
+    background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
     cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 12px 0;
     transition: background 0.2s;
   }
@@ -126,7 +126,7 @@
     <h1>斗鱼星推荐</h1>
     <div class="header-btns" style="width: 68px;"></div>
   </div>
-  
+  
   <div class="stats-panel">
     <div class="stat-row">
       <div>已开包</div>
@@ -160,7 +160,7 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  
+  
   <div class="control-panel">
     <button class="btn-action btn-batch" id="btnBatch">🔢 批量</button>
     <button class="btn-action btn-history" id="btnHistory">📊 战绩</button>
@@ -214,7 +214,7 @@
       </div>
       <button class="btn-close" id="btnCloseModal">✔️ 完成</button>
     </div>
-    
+    
     <div class="number-container" id="coinContainer">
       <div class="number-grid" id="coinGrid"></div>
     </div>
@@ -237,7 +237,7 @@
   const setInitialBtn = document.getElementById('setInitialBtn');
   const setFinalBtn = document.getElementById('setFinalBtn');
   const clearBtn = document.getElementById('clearBtn');
-  
+  
   const numModal = document.getElementById('numModal');
   const modalBoxNum = document.getElementById('modalBoxNum');
   const coinGrid = document.getElementById('coinGrid');
@@ -255,7 +255,7 @@
   const historyModal = document.getElementById('historyModal');
   const btnCloseHistory = document.getElementById('btnCloseHistory');
   const historyList = document.getElementById('historyList');
-  
+  
   const ledgerToggle = document.getElementById('ledgerToggle');
   const ledgerArea = document.getElementById('ledgerArea');
   const btnLock = document.getElementById('btnLock');
@@ -315,34 +315,34 @@
       if (hadData && Object.keys(appData.boxes).length > 0) {
         archiveData(); // 只有跨天才会归档
       }
-      appData.boxes = {}; 
+      appData.boxes = {}; 
       appData.initialGold = oldGold;
       appData.finalGold = null;
       appData.lastDate = today;
       saveData();
     }
-    
-    if (appData.isLight === false) { 
-      document.body.classList.add('dark-mode'); 
-      btnTheme.textContent = "🌙"; 
-    } else { 
-      document.body.classList.remove('dark-mode'); 
-      btnTheme.textContent = "🌞"; 
+    
+    if (appData.isLight === false) { 
+      document.body.classList.add('dark-mode'); 
+      btnTheme.textContent = "🌙"; 
+    } else { 
+      document.body.classList.remove('dark-mode'); 
+      btnTheme.textContent = "🌞"; 
     }
-    
+    
     if (appData.isLocked) { document.body.classList.add('locked'); btnLock.textContent = "🔒 已锁定"; }
   }
 
   function archiveData() {
     const keys = Object.keys(appData.boxes);
     if (keys.length === 0) return;
-    
+    
     let totalGold = 0, totalStar = 0;
     keys.forEach(k => {
       totalGold += Number(appData.boxes[k].coin) || 0;
       totalStar += Number(appData.boxes[k].star) || 0;
     });
-    
+    
     let recordGold = appData.finalGold !== null ? appData.finalGold : totalGold;
     const record = { date: appData.lastDate || "历史记录", boxes: keys.length, gold: recordGold, star: totalStar };
     if(appData.history.length > 0 && appData.history[0].date === record.date) return;
@@ -358,7 +358,7 @@
     b.className = 'btn';
     b.dataset.index = i;
     renderButtonContent(b, i);
-    
+    
     b.addEventListener('touchstart', (e) => {
       if (document.body.classList.contains('locked')) return;
       isLongPress = false;
@@ -434,7 +434,7 @@
         saveData(); updateStats();
         const mainBtn = grid.querySelector(`.btn[data-index="${currentEditBox}"]`);
         if (mainBtn) renderButtonContent(mainBtn, currentEditBox);
-        
+        
         coinGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked'));
         nb.classList.add('clicked');
       }
@@ -469,12 +469,12 @@
     } else {
       btn.classList.add('active');
       let html = `<span>${index}</span>`;
-      
+      
       // 渲染小标签（金币和星光棒）
       let tagHtml = '';
       if (data.coin > 0) tagHtml += `<div class="coin-tag">+${data.coin}</div>`;
       if (data.star > 0) tagHtml += `<div class="star-tag">✨${data.star}</div>`;
-      
+      
       // 渲染时间（如果有时长）
       if (data.time) {
         tagHtml += `<div class="time-tag">${data.time}</div>`;
@@ -487,10 +487,10 @@
   function openNumberModal(index) {
     currentEditBox = index;
     modalBoxNum.textContent = index;
-    
+    
     coinGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked'));
     starGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked-star'));
-    
+    
     const data = appData.boxes[index];
     if (data) {
       if (data.coin > 0) {
@@ -527,11 +527,11 @@
   function updateStats() {
     const keys = Object.keys(appData.boxes);
     countEl.textContent = keys.length;
-    
+    
     const percent = (keys.length / TOTAL) * 100;
     progressBar.style.width = `${percent}%`;
     remainText.textContent = `还剩 ${TOTAL - keys.length} 个`;
-    
+    
     progressBar.className = 'progress-bar';
     if (keys.length >= TOTAL) {
       progressBar.classList.add('danger');
@@ -540,15 +540,15 @@
     }
 
     let totalGold = 0, totalStar = 0;
-    keys.forEach(k => { 
-      totalGold += Number(appData.boxes[k].coin) || 0; 
+    keys.forEach(k => { 
+      totalGold += Number(appData.boxes[k].coin) || 0; 
       totalStar += Number(appData.boxes[k].star) || 0;
     });
-    
+    
     goldEl.textContent = totalGold;
     starEl.textContent = totalStar;
     initialGoldEl.textContent = appData.initialGold;
-    
+    
     if (appData.finalGold !== null) {
       finalGoldEl.textContent = appData.finalGold;
       finalGoldEl.style.color = "#10b981";
