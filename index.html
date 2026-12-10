@@ -43,13 +43,13 @@
   .ledger-toggle { text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer; margin-top: 4px; padding: 4px; }
   .ledger-area { display: none; flex-direction: column; gap: 8px; background: var(--bg); padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--panel-border); }
   .ledger-area.show { display: flex; }
-  
+  
   .ledger-btn-group { display: flex; gap: 8px; }
   .initial-gold-btn, .final-gold-btn { flex: 1; background: var(--panel-border); color: var(--text); border: 1px dashed var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
-  
+  
   .profit-text { font-size: 14px; font-weight: bold; color: #10b981; text-align: center; margin-top: 5px; }
   .profit-text.negative { color: #ef4444; }
-  
+  
   .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: min(720px, 100%); }
   @media (max-width: 560px) { .grid { grid-template-columns: repeat(5, 1fr); } }
   .btn {
@@ -58,12 +58,14 @@
     transition: all 0.15s;
   }
   .btn.active { background: var(--btn-active-bg); border-color: var(--btn-active-border); color: var(--btn-active-text); }
-  
+  
   body.locked .btn, body.locked .initial-gold-btn, body.locked .final-gold-btn, body.locked .ledger-toggle { pointer-events: none; opacity: 0.7; }
-  .coin-tag, .star-tag { font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 4px; margin-top: 1px; line-height: 1.2; }
+  .coin-tag, .star-tag, .time-tag { font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 4px; margin-top: 1px; line-height: 1.2; }
   .coin-tag { color: #b45309; background: #fef3c7; }
   .star-tag { color: #6d28d9; background: #ede9fe; }
-  
+  .time-tag { color: rgba(0,0,0,0.5); font-size: 8px; margin-top: 2px; } /* 时间显示在下方 */
+  body.dark-mode .time-tag { color: rgba(255,255,255,0.6); }
+  
   .control-panel { display: flex; gap: 8px; margin-top: 28px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 400px; }
   .btn-action { flex: 1; min-width: 80px; padding: 12px 5px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; }
   .btn-clear { background: #ef4444; color: #fff; }
@@ -78,7 +80,7 @@
   .modal-overlay.show { display: flex; }
   .modal-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
   .modal-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #fff; }
-  
+  
   .tab-container { display: flex; background: #1e293b; border-radius: 12px; overflow: hidden; width: 100%; max-width: 400px; border: 1px solid #334155; }
   .tab-btn { flex: 1; padding: 12px; background: transparent; border: none; color: #94a3b8; font-size: 15px; font-weight: bold; cursor: pointer; }
   .tab-btn.active { background: #38bdf8; color: #0f172a; }
@@ -89,9 +91,9 @@
   .number-container { width: 100%; max-width: 500px; margin: 0 auto; background: var(--panel-bg); border-radius: 12px; border: 1px solid var(--panel-border); overflow: hidden; }
   .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--panel-border); }
   @media (min-width: 600px) { .number-grid { grid-template-columns: repeat(10, 1fr); } }
-  
+  
   .num-btn {
-    background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
+    background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
     cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 12px 0;
     transition: background 0.2s;
   }
@@ -124,7 +126,7 @@
     <h1>斗鱼星推荐</h1>
     <div class="header-btns" style="width: 68px;"></div>
   </div>
-  
+  
   <div class="stats-panel">
     <div class="stat-row">
       <div>已开包</div>
@@ -158,7 +160,7 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  
+  
   <div class="control-panel">
     <button class="btn-action btn-batch" id="btnBatch">🔢 批量</button>
     <button class="btn-action btn-history" id="btnHistory">📊 战绩</button>
@@ -171,8 +173,8 @@
       <h2>📖 怎么用？</h2>
       <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。长按 1 秒直接取消。</p>
       <p>2️⃣ <b>批量补录：</b>点🔢批量，一键补多个空格子。</p>
-      <p>3️⃣ <b>手动对账：</b>如果中间记漏了，点小账本里的“结算”，填上斗鱼账户的最终余额，利润立刻算准。</p>
-      <p>4️⃣ <b>历史战绩：</b>只有跨天才会自动归档昨天数据。手动清空不会进历史。</p>
+      <p>3️⃣ <b>手动对账：</b>点小账本里的“结算”，填最终余额，利润立刻算准。</p>
+      <p>4️⃣ <b>历史战绩：</b>只有跨天才会自动归档昨天数据。</p>
       <button class="btn-got-it" id="btnCloseHelp">知道啦</button>
     </div>
   </div>
@@ -212,7 +214,7 @@
       </div>
       <button class="btn-close" id="btnCloseModal">✔️ 完成</button>
     </div>
-    
+    
     <div class="number-container" id="coinContainer">
       <div class="number-grid" id="coinGrid"></div>
     </div>
@@ -235,7 +237,7 @@
   const setInitialBtn = document.getElementById('setInitialBtn');
   const setFinalBtn = document.getElementById('setFinalBtn');
   const clearBtn = document.getElementById('clearBtn');
-  
+  
   const numModal = document.getElementById('numModal');
   const modalBoxNum = document.getElementById('modalBoxNum');
   const coinGrid = document.getElementById('coinGrid');
@@ -253,7 +255,7 @@
   const historyModal = document.getElementById('historyModal');
   const btnCloseHistory = document.getElementById('btnCloseHistory');
   const historyList = document.getElementById('historyList');
-  
+  
   const ledgerToggle = document.getElementById('ledgerToggle');
   const ledgerArea = document.getElementById('ledgerArea');
   const btnLock = document.getElementById('btnLock');
@@ -277,9 +279,14 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function getNowTimeStr() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
   function saveData() {
     const dataStr = JSON.stringify(appData);
-    try { localStorage.setItem('douyu_data_v21', dataStr); } catch(e) {}
+    try { localStorage.setItem('douyu_data_v22', dataStr); } catch(e) {}
     try { window.name = "DOUYU_" + dataStr; } catch(e) {}
     try { history.replaceState(null, null, "#" + encodeURIComponent(dataStr)); } catch(e) {}
   }
@@ -293,7 +300,7 @@
       try { data = JSON.parse(window.name.replace("DOUYU_", "")); } catch(e) {}
     }
     if (!data) {
-      try { const saved = localStorage.getItem('douyu_data_v21'); if (saved) data = JSON.parse(saved); } catch(e) {}
+      try { const saved = localStorage.getItem('douyu_data_v22'); if (saved) data = JSON.parse(saved); } catch(e) {}
     }
     if (data) {
       if (data.boxes !== undefined) appData = { ...appData, ...data };
@@ -308,37 +315,35 @@
       if (hadData && Object.keys(appData.boxes).length > 0) {
         archiveData(); // 只有跨天才会归档
       }
-      appData.boxes = {}; 
+      appData.boxes = {}; 
       appData.initialGold = oldGold;
       appData.finalGold = null;
       appData.lastDate = today;
       saveData();
     }
-    
-    if (appData.isLight === false) { 
-      document.body.classList.add('dark-mode'); 
-      btnTheme.textContent = "🌙"; 
-    } else { 
-      document.body.classList.remove('dark-mode'); 
-      btnTheme.textContent = "🌞"; 
+    
+    if (appData.isLight === false) { 
+      document.body.classList.add('dark-mode'); 
+      btnTheme.textContent = "🌙"; 
+    } else { 
+      document.body.classList.remove('dark-mode'); 
+      btnTheme.textContent = "🌞"; 
     }
-    
+    
     if (appData.isLocked) { document.body.classList.add('locked'); btnLock.textContent = "🔒 已锁定"; }
   }
 
   function archiveData() {
     const keys = Object.keys(appData.boxes);
     if (keys.length === 0) return;
-    
+    
     let totalGold = 0, totalStar = 0;
     keys.forEach(k => {
       totalGold += Number(appData.boxes[k].coin) || 0;
       totalStar += Number(appData.boxes[k].star) || 0;
     });
-    
-    // 如果有手动结算的最终金币，历史里直接用最终的
+    
     let recordGold = appData.finalGold !== null ? appData.finalGold : totalGold;
-    
     const record = { date: appData.lastDate || "历史记录", boxes: keys.length, gold: recordGold, star: totalStar };
     if(appData.history.length > 0 && appData.history[0].date === record.date) return;
     appData.history.unshift(record);
@@ -353,7 +358,7 @@
     b.className = 'btn';
     b.dataset.index = i;
     renderButtonContent(b, i);
-    
+    
     b.addEventListener('touchstart', (e) => {
       if (document.body.classList.contains('locked')) return;
       isLongPress = false;
@@ -374,7 +379,7 @@
       clearTimeout(pressTimer);
       if (!isLongPress && !document.body.classList.contains('locked')) {
         if (!appData.boxes[i]) {
-          appData.boxes[i] = { coin: 0, star: 0 };
+          appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() }; // 记录时间
           b.classList.add('active');
           renderButtonContent(b, i);
           saveData();
@@ -404,7 +409,7 @@
       clearTimeout(pressTimer);
       if (!isLongPress && !document.body.classList.contains('locked')) {
         if (!appData.boxes[i]) {
-          appData.boxes[i] = { coin: 0, star: 0 };
+          appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() }; // 记录时间
           b.classList.add('active');
           renderButtonContent(b, i);
           saveData();
@@ -429,7 +434,7 @@
         saveData(); updateStats();
         const mainBtn = grid.querySelector(`.btn[data-index="${currentEditBox}"]`);
         if (mainBtn) renderButtonContent(mainBtn, currentEditBox);
-        
+        
         coinGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked'));
         nb.classList.add('clicked');
       }
@@ -464,19 +469,28 @@
     } else {
       btn.classList.add('active');
       let html = `<span>${index}</span>`;
-      if (data.coin > 0) html += `<div class="coin-tag">+${data.coin}</div>`;
-      if (data.star > 0) html += `<div class="star-tag">✨${data.star}</div>`;
-      btn.innerHTML = html;
+      
+      // 渲染小标签（金币和星光棒）
+      let tagHtml = '';
+      if (data.coin > 0) tagHtml += `<div class="coin-tag">+${data.coin}</div>`;
+      if (data.star > 0) tagHtml += `<div class="star-tag">✨${data.star}</div>`;
+      
+      // 渲染时间（如果有时长）
+      if (data.time) {
+        tagHtml += `<div class="time-tag">${data.time}</div>`;
+      }
+
+      btn.innerHTML = html + tagHtml;
     }
   }
 
   function openNumberModal(index) {
     currentEditBox = index;
     modalBoxNum.textContent = index;
-    
+    
     coinGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked'));
     starGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked-star'));
-    
+    
     const data = appData.boxes[index];
     if (data) {
       if (data.coin > 0) {
@@ -513,11 +527,11 @@
   function updateStats() {
     const keys = Object.keys(appData.boxes);
     countEl.textContent = keys.length;
-    
+    
     const percent = (keys.length / TOTAL) * 100;
     progressBar.style.width = `${percent}%`;
     remainText.textContent = `还剩 ${TOTAL - keys.length} 个`;
-    
+    
     progressBar.className = 'progress-bar';
     if (keys.length >= TOTAL) {
       progressBar.classList.add('danger');
@@ -526,23 +540,20 @@
     }
 
     let totalGold = 0, totalStar = 0;
-    keys.forEach(k => { 
-      totalGold += Number(appData.boxes[k].coin) || 0; 
+    keys.forEach(k => { 
+      totalGold += Number(appData.boxes[k].coin) || 0; 
       totalStar += Number(appData.boxes[k].star) || 0;
     });
-    
+    
     goldEl.textContent = totalGold;
     starEl.textContent = totalStar;
     initialGoldEl.textContent = appData.initialGold;
-    
-    // 结算利润逻辑
+    
     if (appData.finalGold !== null) {
       finalGoldEl.textContent = appData.finalGold;
       finalGoldEl.style.color = "#10b981";
       const profit = appData.finalGold - appData.initialGold;
       profitText.textContent = "最终纯利润: " + (profit > 0 ? "+" : "") + profit;
-      profitText.classList.add('negative'); // 用红色高亮提醒已对账
-      profitText.classList.remove('negative'); // 算了，用绿色
       profitText.style.color = profit >= 0 ? "#10b981" : "#ef4444";
     } else {
       finalGoldEl.textContent = "--";
@@ -594,7 +605,7 @@
     const val = prompt("请输入斗鱼账户里的最终金币（用于精确计算利润）：", current);
     if (val !== null) {
       if (val.trim() === "") {
-        appData.finalGold = null; // 清空对账，恢复预估
+        appData.finalGold = null;
       } else {
         const num = parseInt(val);
         if (!isNaN(num) && num >= 0) {
@@ -667,7 +678,7 @@
     for (let i = 1; i <= TOTAL; i++) {
       if (added >= count) break;
       if (!appData.boxes[i]) {
-        appData.boxes[i] = { coin: 0, star: 0 };
+        appData.boxes[i] = { coin: 0, star: 0, time: getNowTimeStr() }; // 批量补录也会记时间
         const b = grid.querySelector(`.btn[data-index="${i}"]`);
         if (b) {
           b.classList.add('active');
