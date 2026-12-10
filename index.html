@@ -74,7 +74,7 @@
   body.dark-mode .btn-lock { background: #475569; color: #fff; border: none; }
   body.locked .btn-lock { background: #f59e0b !important; color: #fff !important; }
   .btn-batch { background: #f59e0b; color: #fff; }
-  /* 弹窗 */
+  /* 原有弹窗 */
   .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.9); display: none; flex-direction: column; z-index: 100; padding: 20px; overflow-y: auto; }
   .modal-overlay.show { display: flex; }
   .modal-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
@@ -108,6 +108,70 @@
   .history-item { background: var(--bg); padding: 10px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #8b5cf6; }
   .history-date { font-weight: bold; color: #8b5cf6; margin-bottom: 4px; }
   .btn-got-it { display: block; width: 100%; margin-top: 20px; padding: 12px; background: #38bdf8; color: #0f172a; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; }
+  /* ===== 新增：50包完成弹窗样式 ===== */
+  .finish-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.75);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .finish-modal.show {
+    display: flex;
+  }
+  .finish-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--panel-bg);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 22px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0,0,0,.3);
+    animation: finishPop .3s ease;
+  }
+  .finish-icon {
+    font-size: 55px;
+    margin-bottom: 12px;
+  }
+  .finish-card h2 {
+    font-size: 22px;
+    margin: 0 0 15px;
+  }
+  .finish-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 5px 0;
+    color: var(--text-muted);
+  }
+  .finish-card button {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .finish-daily-btn {
+    background: linear-gradient(135deg, #ffb347, #ff7b54);
+    color: white;
+  }
+  .finish-later-btn {
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--panel-border) !important;
+    margin-top: 10px !important;
+  }
+  @keyframes finishPop {
+    from { opacity: 0; transform: scale(.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
 </style>
 </head>
 <body>
@@ -207,6 +271,21 @@
       <div class="number-grid" id="starGrid"></div>
     </div>
   </div>
+  <!-- 新增：50包完成提示弹窗 -->
+  <div id="finishModal" class="finish-modal">
+    <div class="finish-card">
+      <div class="finish-icon">🎉</div>
+      <h2>恭喜完成今日 50 包！</h2>
+      <p>今日打卡目标已全部达成！</p>
+      <p>辛苦啦，接下来继续完成每日任务吧！</p>
+      <button id="btnGoDaily" class="finish-daily-btn">
+        🌟 进入每日任务
+      </button>
+      <button id="btnLater" class="finish-later-btn">
+        稍后再说
+      </button>
+    </div>
+  </div>
 <script>
   const TOTAL = 50;
   const grid = document.getElementById('grid');
@@ -247,6 +326,11 @@
   const batchOptBtns = document.querySelectorAll('.batch-opt-btn');
   const batchInput = document.getElementById('batchInput');
   const btnBatchConfirm = document.getElementById('btnBatchConfirm');
+  /* 新增：每日任务弹窗相关元素 */
+  const finishModal = document.getElementById('finishModal');
+  const btnGoDaily = document.getElementById('btnGoDaily');
+  const btnLater = document.getElementById('btnLater');
+  const DAILY_TASK_URL = 'https://iaonetwzpipr.github.io/dailytask/';
   let currentEditBox = null;
   let appData = {
     boxes: {},
@@ -255,7 +339,8 @@
     lastDate: "",
     isLocked: false,
     isLight: true,
-    history: []
+    history: [],
+    finishPromptShown: false
   };
   function getTodayStr() {
     const d = new Date();
@@ -294,6 +379,7 @@
       else appData.boxes = data;
     }
     if (!appData.history) appData.history = [];
+    if (appData.finishPromptShown === undefined) appData.finishPromptShown = false;
     const today = getTodayStr();
     if (appData.lastDate !== today) {
       const oldGold = appData.initialGold || 0;
@@ -304,6 +390,7 @@
       appData.boxes = {};
       appData.initialGold = oldGold;
       appData.finalGold = null;
+      appData.finishPromptShown = false;
       appData.lastDate = today;
       saveData();
     }
@@ -347,17 +434,14 @@
     b.className = 'btn';
     b.dataset.index = i;
     renderButtonContent(b, i);
-    // 每个格子独立管理长按状态
     let pressTimer = null;
     let isLongPress = false;
-    // 按下：开始0.5秒计时
     b.addEventListener('pointerdown', (e) => {
       if (document.body.classList.contains('locked')) return;
       if (e.button !== 0) return;
       e.preventDefault();
       clearTimeout(pressTimer);
       isLongPress = false;
-      // 捕获指针，避免手指移动出格子后判定异常
       try {
         b.setPointerCapture(e.pointerId);
       } catch(err) {}
@@ -365,7 +449,6 @@
         isLongPress = true;
         if (appData.boxes[i]) {
           if (navigator.vibrate) navigator.vibrate(50);
-          // 长按0.5秒后取消打卡
           delete appData.boxes[i];
           b.classList.remove('active');
           renderButtonContent(b, i);
@@ -374,16 +457,13 @@
         }
       }, 500);
     });
-    // 松开：区分普通点击和长按
     b.addEventListener('pointerup', (e) => {
       clearTimeout(pressTimer);
-      // 长按已经执行取消，松开时不再执行普通点击
       if (isLongPress) {
         isLongPress = false;
         return;
       }
       if (document.body.classList.contains('locked')) return;
-      // 普通短按
       if (!appData.boxes[i]) {
         appData.boxes[i] = {
           coin: 0,
@@ -398,12 +478,10 @@
         openNumberModal(i);
       }
     });
-    // 手指或鼠标意外取消操作时，清理计时器
     b.addEventListener('pointercancel', () => {
       clearTimeout(pressTimer);
       isLongPress = false;
     });
-    // 防止指针捕获丢失后计时器继续运行
     b.addEventListener('lostpointercapture', () => {
       clearTimeout(pressTimer);
     });
@@ -541,7 +619,27 @@
       profitText.textContent = "预估纯利润: " + (profit > 0 ? "+" : "") + profit;
       profitText.style.color = profit >= 0 ? "#10b981" : "#ef4444";
     }
+    /* ===== 新增：完成50包后弹出每日任务 ===== */
+    if (keys.length >= TOTAL && !appData.finishPromptShown) {
+      appData.finishPromptShown = true;
+      saveData();
+      setTimeout(() => {
+        finishModal.classList.add('show');
+      }, 300);
+    }
+    // 如果取消了打卡，重新允许下次完成时弹窗
+    if (keys.length < TOTAL && appData.finishPromptShown) {
+      appData.finishPromptShown = false;
+      saveData();
+    }
   }
+  // 每日任务弹窗按钮
+  btnGoDaily.addEventListener('click', () => {
+    window.location.href = DAILY_TASK_URL;
+  });
+  btnLater.addEventListener('click', () => {
+    finishModal.classList.remove('show');
+  });
   // 历史战绩
   function renderHistory() {
     historyList.innerHTML = '';
@@ -608,6 +706,7 @@
       appData.initialGold = 0;
       appData.finalGold = null;
       appData.lastDate = today;
+      appData.finishPromptShown = false;
       grid.querySelectorAll('.btn').forEach(b => {
         renderButtonContent(b, b.dataset.index);
       });
