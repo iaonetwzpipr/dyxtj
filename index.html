@@ -6,14 +6,14 @@
 <title>斗鱼星推荐打卡</title>
 <style>
   :root {
-    --bg: #0f172a; --panel-bg: #1e293b; --panel-border: #334155; --text: #e2e8f0;
-    --text-muted: #64748b; --btn-bg: #1e293b; --btn-border: #334155; --btn-text: #64748b;
-    --btn-active-bg: #38bdf8; --btn-active-border: #7dd3fc; --btn-active-text: #0f172a;
-  }
-  body.light-mode {
     --bg: #f1f5f9; --panel-bg: #ffffff; --panel-border: #cbd5e1; --text: #334155;
     --text-muted: #94a3b8; --btn-bg: #f8fafc; --btn-border: #cbd5e1; --btn-text: #64748b;
     --btn-active-bg: #0ea5e9; --btn-active-border: #38bdf8; --btn-active-text: #ffffff;
+  }
+  body.dark-mode {
+    --bg: #0f172a; --panel-bg: #1e293b; --panel-border: #334155; --text: #e2e8f0;
+    --text-muted: #64748b; --btn-bg: #1e293b; --btn-border: #334155; --btn-text: #64748b;
+    --btn-active-bg: #38bdf8; --btn-active-border: #7dd3fc; --btn-active-text: #0f172a;
   }
   * { box-sizing: border-box; }
   body {
@@ -43,8 +43,11 @@
   .ledger-toggle { text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer; margin-top: 4px; padding: 4px; }
   .ledger-area { display: none; flex-direction: column; gap: 8px; background: var(--bg); padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--panel-border); }
   .ledger-area.show { display: flex; }
-  .initial-gold-btn { background: var(--panel-border); color: var(--text); border: 1px dashed var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; }
-  .profit-text { font-size: 14px; font-weight: bold; color: #10b981; text-align: center; }
+  
+  .ledger-btn-group { display: flex; gap: 8px; }
+  .initial-gold-btn, .final-gold-btn { flex: 1; background: var(--panel-border); color: var(--text); border: 1px dashed var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  
+  .profit-text { font-size: 14px; font-weight: bold; color: #10b981; text-align: center; margin-top: 5px; }
   .profit-text.negative { color: #ef4444; }
   
   .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: min(720px, 100%); }
@@ -56,7 +59,7 @@
   }
   .btn.active { background: var(--btn-active-bg); border-color: var(--btn-active-border); color: var(--btn-active-text); }
   
-  body.locked .btn, body.locked .initial-gold-btn, body.locked .ledger-toggle { pointer-events: none; opacity: 0.7; }
+  body.locked .btn, body.locked .initial-gold-btn, body.locked .final-gold-btn, body.locked .ledger-toggle { pointer-events: none; opacity: 0.7; }
   .coin-tag, .star-tag { font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 4px; margin-top: 1px; line-height: 1.2; }
   .coin-tag { color: #b45309; background: #fef3c7; }
   .star-tag { color: #6d28d9; background: #ede9fe; }
@@ -64,11 +67,11 @@
   .control-panel { display: flex; gap: 8px; margin-top: 28px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 400px; }
   .btn-action { flex: 1; min-width: 80px; padding: 12px 5px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; }
   .btn-clear { background: #ef4444; color: #fff; }
-  .btn-backup { background: #10b981; color: #fff; }
   .btn-history { background: #8b5cf6; color: #fff; }
-  .btn-lock { background: #475569; color: #fff; }
+  .btn-lock { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+  body.dark-mode .btn-lock { background: #475569; color: #fff; border: none; }
+  body.locked .btn-lock { background: #f59e0b !important; color: #fff !important; }
   .btn-batch { background: #f59e0b; color: #fff; }
-  body.locked .btn-lock { background: #f59e0b; color: #fff; }
 
   /* 弹窗 */
   .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.9); display: none; flex-direction: column; z-index: 100; padding: 20px; overflow-y: auto; }
@@ -83,7 +86,6 @@
 
   .btn-close { margin-top: 15px; background: #334155; color: #fff; border: none; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; }
 
-  /* 数字网格/表格化 */
   .number-container { width: 100%; max-width: 500px; margin: 0 auto; background: var(--panel-bg); border-radius: 12px; border: 1px solid var(--panel-border); overflow: hidden; }
   .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--panel-border); }
   @media (min-width: 600px) { .number-grid { grid-template-columns: repeat(10, 1fr); } }
@@ -91,13 +93,12 @@
   .num-btn {
     background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
     cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 12px 0;
-    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    transition: background 0.2s;
   }
-  .num-btn.clicked { background: #38bdf8; color: #0f172a; transform: scale(1.1); box-shadow: 0 0 15px #38bdf8; z-index: 2; position: relative; }
-  .num-btn.clicked-star { background: #a78bfa; color: #fff; transform: scale(1.1); box-shadow: 0 0 15px #a78bfa; z-index: 2; position: relative; }
+  .num-btn.clicked { background: #38bdf8; color: #0f172a; z-index: 2; position: relative; }
+  .num-btn.clicked-star { background: #a78bfa; color: #fff; z-index: 2; position: relative; }
 
-  /* 批量操作弹窗 */
-  .batch-content { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; max-width: 350px; margin: 40px auto; text-align: center; }
+  .batch-content { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; max-width: 350px; margin: 40px auto; text-align: center; color: var(--text); }
   .batch-content h2 { margin-top: 0; color: #f59e0b; font-size: 18px; }
   .batch-options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
   .batch-opt-btn { background: var(--bg); border: 1px solid var(--panel-border); color: var(--text); padding: 10px 20px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; flex: 1; min-width: 80px; }
@@ -117,7 +118,7 @@
 <body>
   <div class="header-area">
     <div class="header-btns">
-      <button class="btn-icon" id="btnTheme">🌙</button>
+      <button class="btn-icon" id="btnTheme">🌞</button>
       <button class="btn-icon" id="btnHelp">❓</button>
     </div>
     <h1>斗鱼星推荐</h1>
@@ -148,7 +149,10 @@
     </div>
     <div class="ledger-toggle" id="ledgerToggle">▼ 展开/收起利润小账本</div>
     <div class="ledger-area" id="ledgerArea">
-      <button class="initial-gold-btn" id="setInitialBtn">初始金币: <span id="initialGold">0</span> ✎</button>
+      <div class="ledger-btn-group">
+        <button class="initial-gold-btn" id="setInitialBtn">初始: <span id="initialGold">0</span></button>
+        <button class="final-gold-btn" id="setFinalBtn">结算: <span id="finalGold">--</span></button>
+      </div>
       <div class="profit-text" id="profitText">今日纯利润: 0</div>
     </div>
   </div>
@@ -165,10 +169,10 @@
   <div class="modal-overlay" id="helpModal">
     <div class="help-content">
       <h2>📖 怎么用？</h2>
-      <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。</p>
-      <p>2️⃣ <b>长按取消：</b>长按格子 1 秒直接熄灭。</p>
-      <p>3️⃣ <b>批量补录：</b>点🔢批量，一键补多个空格子。</p>
-      <p>4️⃣ <b>防误触：</b>点底部的解锁，开启锁定模式。</p>
+      <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。长按 1 秒直接取消。</p>
+      <p>2️⃣ <b>批量补录：</b>点🔢批量，一键补多个空格子。</p>
+      <p>3️⃣ <b>手动对账：</b>如果中间记漏了，点小账本里的“结算”，填上斗鱼账户的最终余额，利润立刻算准。</p>
+      <p>4️⃣ <b>历史战绩：</b>只有跨天才会自动归档昨天数据。手动清空不会进历史。</p>
       <button class="btn-got-it" id="btnCloseHelp">知道啦</button>
     </div>
   </div>
@@ -181,7 +185,6 @@
     </div>
   </div>
 
-  <!-- 批量选择弹窗 -->
   <div class="modal-overlay" id="batchModal">
     <div class="batch-content">
       <h2>🔢 批量补录</h2>
@@ -227,8 +230,10 @@
   const goldEl = document.getElementById('gold');
   const starEl = document.getElementById('star');
   const initialGoldEl = document.getElementById('initialGold');
+  const finalGoldEl = document.getElementById('finalGold');
   const profitText = document.getElementById('profitText');
   const setInitialBtn = document.getElementById('setInitialBtn');
+  const setFinalBtn = document.getElementById('setFinalBtn');
   const clearBtn = document.getElementById('clearBtn');
   
   const numModal = document.getElementById('numModal');
@@ -251,11 +256,9 @@
   
   const ledgerToggle = document.getElementById('ledgerToggle');
   const ledgerArea = document.getElementById('ledgerArea');
-  const btnManualBackup = document.getElementById('btnManualBackup');
   const btnLock = document.getElementById('btnLock');
   const btnTheme = document.getElementById('btnTheme');
 
-  // 批量操作元素
   const btnBatch = document.getElementById('btnBatch');
   const batchModal = document.getElementById('batchModal');
   const btnCloseBatch = document.getElementById('btnCloseBatch');
@@ -264,7 +267,7 @@
   const btnBatchConfirm = document.getElementById('btnBatchConfirm');
 
   let currentEditBox = null;
-  let appData = { boxes: {}, initialGold: 0, lastDate: "", isLocked: false, isLight: false, history: [] };
+  let appData = { boxes: {}, initialGold: 0, finalGold: null, lastDate: "", isLocked: false, isLight: true, history: [] };
 
   let pressTimer = null;
   let isLongPress = false;
@@ -276,7 +279,7 @@
 
   function saveData() {
     const dataStr = JSON.stringify(appData);
-    try { localStorage.setItem('douyu_data_v19', dataStr); } catch(e) {}
+    try { localStorage.setItem('douyu_data_v21', dataStr); } catch(e) {}
     try { window.name = "DOUYU_" + dataStr; } catch(e) {}
     try { history.replaceState(null, null, "#" + encodeURIComponent(dataStr)); } catch(e) {}
   }
@@ -290,7 +293,7 @@
       try { data = JSON.parse(window.name.replace("DOUYU_", "")); } catch(e) {}
     }
     if (!data) {
-      try { const saved = localStorage.getItem('douyu_data_v19'); if (saved) data = JSON.parse(saved); } catch(e) {}
+      try { const saved = localStorage.getItem('douyu_data_v21'); if (saved) data = JSON.parse(saved); } catch(e) {}
     }
     if (data) {
       if (data.boxes !== undefined) appData = { ...appData, ...data };
@@ -303,28 +306,40 @@
       const oldGold = appData.initialGold || 0;
       const hadData = appData.lastDate !== "";
       if (hadData && Object.keys(appData.boxes).length > 0) {
-        archiveData();
+        archiveData(); // 只有跨天才会归档
       }
       appData.boxes = {}; 
       appData.initialGold = oldGold;
+      appData.finalGold = null;
       appData.lastDate = today;
       saveData();
     }
     
+    if (appData.isLight === false) { 
+      document.body.classList.add('dark-mode'); 
+      btnTheme.textContent = "🌙"; 
+    } else { 
+      document.body.classList.remove('dark-mode'); 
+      btnTheme.textContent = "🌞"; 
+    }
+    
     if (appData.isLocked) { document.body.classList.add('locked'); btnLock.textContent = "🔒 已锁定"; }
-    if (appData.isLight) { document.body.classList.add('light-mode'); btnTheme.textContent = "🌞"; }
   }
 
   function archiveData() {
     const keys = Object.keys(appData.boxes);
     if (keys.length === 0) return;
+    
     let totalGold = 0, totalStar = 0;
     keys.forEach(k => {
       totalGold += Number(appData.boxes[k].coin) || 0;
       totalStar += Number(appData.boxes[k].star) || 0;
     });
     
-    const record = { date: appData.lastDate || "历史记录", boxes: keys.length, gold: totalGold, star: totalStar };
+    // 如果有手动结算的最终金币，历史里直接用最终的
+    let recordGold = appData.finalGold !== null ? appData.finalGold : totalGold;
+    
+    const record = { date: appData.lastDate || "历史记录", boxes: keys.length, gold: recordGold, star: totalStar };
     if(appData.history.length > 0 && appData.history[0].date === record.date) return;
     appData.history.unshift(record);
     if (appData.history.length > 30) appData.history.pop();
@@ -406,6 +421,7 @@
   for (let i = 1; i <= 100; i++) {
     const nb = document.createElement('button');
     nb.className = 'num-btn';
+    nb.dataset.val = i;
     nb.textContent = i;
     nb.addEventListener('click', () => {
       if (currentEditBox !== null) {
@@ -413,8 +429,9 @@
         saveData(); updateStats();
         const mainBtn = grid.querySelector(`.btn[data-index="${currentEditBox}"]`);
         if (mainBtn) renderButtonContent(mainBtn, currentEditBox);
+        
+        coinGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked'));
         nb.classList.add('clicked');
-        setTimeout(() => nb.classList.remove('clicked'), 200);
       }
     });
     coinGrid.appendChild(nb);
@@ -423,6 +440,7 @@
   for (let i = 0; i <= 50; i++) {
     const nb = document.createElement('button');
     nb.className = 'num-btn';
+    nb.dataset.val = i;
     nb.textContent = i;
     nb.addEventListener('click', () => {
       if (currentEditBox !== null) {
@@ -430,8 +448,9 @@
         saveData(); updateStats();
         const mainBtn = grid.querySelector(`.btn[data-index="${currentEditBox}"]`);
         if (mainBtn) renderButtonContent(mainBtn, currentEditBox);
+
+        starGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked-star'));
         nb.classList.add('clicked-star');
-        setTimeout(() => nb.classList.remove('clicked-star'), 200);
       }
     });
     starGrid.appendChild(nb);
@@ -454,6 +473,22 @@
   function openNumberModal(index) {
     currentEditBox = index;
     modalBoxNum.textContent = index;
+    
+    coinGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked'));
+    starGrid.querySelectorAll('.num-btn').forEach(el => el.classList.remove('clicked-star'));
+    
+    const data = appData.boxes[index];
+    if (data) {
+      if (data.coin > 0) {
+        const cBtn = coinGrid.querySelector(`.num-btn[data-val="${data.coin}"]`);
+        if (cBtn) cBtn.classList.add('clicked');
+      }
+      if (data.star > 0) {
+        const sBtn = starGrid.querySelector(`.num-btn[data-val="${data.star}"]`);
+        if (sBtn) sBtn.classList.add('clicked-star');
+      }
+    }
+
     switchTab('coin');
     numModal.classList.add('show');
   }
@@ -495,13 +530,27 @@
       totalGold += Number(appData.boxes[k].coin) || 0; 
       totalStar += Number(appData.boxes[k].star) || 0;
     });
+    
     goldEl.textContent = totalGold;
     starEl.textContent = totalStar;
     initialGoldEl.textContent = appData.initialGold;
-    const profit = totalGold - appData.initialGold;
-    profitText.textContent = "今日纯利润: " + (profit > 0 ? "+" : "") + profit;
-    if (profit < 0) profitText.classList.add('negative');
-    else profitText.classList.remove('negative');
+    
+    // 结算利润逻辑
+    if (appData.finalGold !== null) {
+      finalGoldEl.textContent = appData.finalGold;
+      finalGoldEl.style.color = "#10b981";
+      const profit = appData.finalGold - appData.initialGold;
+      profitText.textContent = "最终纯利润: " + (profit > 0 ? "+" : "") + profit;
+      profitText.classList.add('negative'); // 用红色高亮提醒已对账
+      profitText.classList.remove('negative'); // 算了，用绿色
+      profitText.style.color = profit >= 0 ? "#10b981" : "#ef4444";
+    } else {
+      finalGoldEl.textContent = "--";
+      finalGoldEl.style.color = "inherit";
+      const profit = totalGold - appData.initialGold;
+      profitText.textContent = "预估纯利润: " + (profit > 0 ? "+" : "") + profit;
+      profitText.style.color = profit >= 0 ? "#10b981" : "#ef4444";
+    }
   }
 
   function renderHistory() {
@@ -539,13 +588,30 @@
     }
   });
 
+  setFinalBtn.addEventListener('click', () => {
+    if (document.body.classList.contains('locked')) return;
+    const current = appData.finalGold === null ? "" : appData.finalGold;
+    const val = prompt("请输入斗鱼账户里的最终金币（用于精确计算利润）：", current);
+    if (val !== null) {
+      if (val.trim() === "") {
+        appData.finalGold = null; // 清空对账，恢复预估
+      } else {
+        const num = parseInt(val);
+        if (!isNaN(num) && num >= 0) {
+          appData.finalGold = num;
+        }
+      }
+      saveData(); updateStats();
+    }
+  });
+
   clearBtn.addEventListener('click', () => {
     if (document.body.classList.contains('locked')) { alert("请先解锁再清空！"); return; }
-    if(confirm("确定要清空所有记录吗？（当前数据会自动存入历史战绩）")) {
-      archiveData();
+    if(confirm("确定要清空所有记录吗？（不会计入历史战绩）")) {
       const today = getTodayStr();
       appData.boxes = {};
       appData.initialGold = 0;
+      appData.finalGold = null;
       appData.lastDate = today;
       grid.querySelectorAll('.btn').forEach(b => renderButtonContent(b, b.dataset.index));
       saveData(); updateStats();
@@ -561,8 +627,8 @@
 
   btnTheme.addEventListener('click', () => {
     appData.isLight = !appData.isLight;
-    if (appData.isLight) { document.body.classList.add('light-mode'); btnTheme.textContent = "🌞"; }
-    else { document.body.classList.remove('light-mode'); btnTheme.textContent = "🌙"; }
+    if (appData.isLight) { document.body.classList.remove('dark-mode'); btnTheme.textContent = "🌞"; }
+    else { document.body.classList.add('dark-mode'); btnTheme.textContent = "🌙"; }
     saveData();
   });
 
@@ -575,16 +641,14 @@
   });
   btnCloseHistory.addEventListener('click', () => historyModal.classList.remove('show'));
 
-  // --- 批量处理核心逻辑 ---
   btnBatch.addEventListener('click', () => {
     if (document.body.classList.contains('locked')) { alert("请先解锁再操作！"); return; }
-    batchInput.value = ''; // 清空输入框
+    batchInput.value = '';
     batchModal.classList.add('show');
   });
 
   btnCloseBatch.addEventListener('click', () => batchModal.classList.remove('show'));
 
-  // 处理快捷按钮的点击
   batchOptBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const val = parseInt(btn.dataset.val);
@@ -592,14 +656,12 @@
     });
   });
 
-  // 处理自定义输入确认
   btnBatchConfirm.addEventListener('click', () => {
     const val = parseInt(batchInput.value);
     if (isNaN(val) || val <= 0) { alert("请输入大于0的数字！"); return; }
     doBatchAdd(val);
   });
 
-  // 执行批量点亮
   function doBatchAdd(count) {
     let added = 0;
     for (let i = 1; i <= TOTAL; i++) {
@@ -621,3 +683,4 @@
 
 </script>
 </body>
+</html>
