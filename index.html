@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>斗鱼全民星推荐打卡</title>
+<title>斗鱼星推荐打卡</title>
 <style>
   :root {
     --bg: #0f172a; --panel-bg: #1e293b; --panel-border: #334155; --text: #e2e8f0;
@@ -20,6 +20,7 @@
     margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
     background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center;
     padding: 20px 16px 40px; -webkit-user-select: none; user-select: none; transition: background 0.3s, color 0.3s;
+    -webkit-touch-callout: none;
   }
   .header-area { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; width: 100%; max-width: 400px; }
   h1 { font-size: 20px; margin: 0; font-weight: 600; flex: 1; text-align: center; }
@@ -29,25 +30,37 @@
   .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
   .stat-row span { color: #38bdf8; font-size: 20px; }
   .stat-row.star span { color: #a78bfa; }
-  .stat-row.warning span { color: #f59e0b; }
-  .stat-row.danger span { color: #ef4444; }
+
+  /* 进度条 */
+  .progress-container { margin-top: 5px; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; font-weight: bold; }
+  .progress-bg { width: 100%; height: 12px; background: var(--bg); border-radius: 6px; overflow: hidden; border: 1px solid var(--panel-border); }
+  .progress-bar { height: 100%; width: 0%; background: #38bdf8; border-radius: 6px; transition: width 0.3s ease, background 0.3s ease; }
+  .progress-bar.warning { background: #f59e0b; }
+  .progress-bar.danger { background: linear-gradient(90deg, #ef4444, #fbbf24, #ef4444); background-size: 200% 100%; animation: flow 1s linear infinite; }
+  @keyframes flow { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
   .ledger-toggle { text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer; margin-top: 4px; padding: 4px; }
   .ledger-area { display: none; flex-direction: column; gap: 8px; background: var(--bg); padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--panel-border); }
   .ledger-area.show { display: flex; }
   .initial-gold-btn { background: var(--panel-border); color: var(--text); border: 1px dashed var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; }
   .profit-text { font-size: 14px; font-weight: bold; color: #10b981; text-align: center; }
   .profit-text.negative { color: #ef4444; }
+  
   .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: min(720px, 100%); }
   @media (max-width: 560px) { .grid { grid-template-columns: repeat(5, 1fr); } }
   .btn {
     aspect-ratio: 1 / 1; border: 2px solid var(--btn-border); border-radius: 10px; background: var(--btn-bg); color: var(--btn-text);
     font-size: 16px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px;
+    transition: all 0.15s;
   }
   .btn.active { background: var(--btn-active-bg); border-color: var(--btn-active-border); color: var(--btn-active-text); }
+  
   body.locked .btn, body.locked .initial-gold-btn, body.locked .ledger-toggle { pointer-events: none; opacity: 0.7; }
   .coin-tag, .star-tag { font-size: 9px; font-weight: bold; padding: 1px 3px; border-radius: 4px; margin-top: 1px; line-height: 1.2; }
   .coin-tag { color: #b45309; background: #fef3c7; }
   .star-tag { color: #6d28d9; background: #ede9fe; }
+  
   .control-panel { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 400px; }
   .btn-action { flex: 1; min-width: 100px; padding: 12px 10px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; }
   .btn-clear { background: #ef4444; color: #fff; }
@@ -55,18 +68,48 @@
   .btn-history { background: #8b5cf6; color: #fff; }
   .btn-lock { background: #475569; color: #fff; }
   body.locked .btn-lock { background: #f59e0b; color: #fff; }
-  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.85); display: none; flex-direction: column; z-index: 100; padding: 20px; overflow-y: auto; }
+
+  /* 弹窗 */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.9); display: none; flex-direction: column; z-index: 100; padding: 20px; overflow-y: auto; }
   .modal-overlay.show { display: flex; }
   .modal-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
   .modal-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #fff; }
+  
   .tab-container { display: flex; background: #1e293b; border-radius: 12px; overflow: hidden; width: 100%; max-width: 400px; border: 1px solid #334155; }
   .tab-btn { flex: 1; padding: 12px; background: transparent; border: none; color: #94a3b8; font-size: 15px; font-weight: bold; cursor: pointer; }
   .tab-btn.active { background: #38bdf8; color: #0f172a; }
   .tab-btn.active.star-tab { background: #a78bfa; color: #0f172a; }
+
   .btn-close { margin-top: 15px; background: #334155; color: #fff; border: none; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; max-width: 500px; margin: 0 auto; }
+
+  /* 数字网格/表格化 */
+  .number-container { width: 100%; max-width: 500px; margin: 0 auto; background: var(--panel-bg); border-radius: 12px; border: 1px solid var(--panel-border); overflow: hidden; }
+  .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--panel-border); }
   @media (min-width: 600px) { .number-grid { grid-template-columns: repeat(10, 1fr); } }
-  .num-btn { aspect-ratio: 1 / 1; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 18px; font-weight: bold; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  
+  .num-btn {
+    background: var(--bg); border: none; color: var(--text); font-size: 16px; font-weight: bold; 
+    cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 12px 0;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+  }
+  /* 关键：数字选中特效 */
+  .num-btn.clicked { 
+    background: #38bdf8; 
+    color: #0f172a; 
+    transform: scale(1.1); 
+    box-shadow: 0 0 15px #38bdf8; 
+    z-index: 2; 
+    position: relative; 
+  }
+  .num-btn.clicked-star { 
+    background: #a78bfa; 
+    color: #fff; 
+    transform: scale(1.1); 
+    box-shadow: 0 0 15px #a78bfa; 
+    z-index: 2; 
+    position: relative; 
+  }
+
   .hidden { display: none !important; }
   .help-content, .history-content { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; max-width: 400px; margin: 40px auto; font-size: 15px; color: var(--text); }
   .help-content h2, .history-content h2 { margin-top: 0; color: #38bdf8; font-size: 18px; text-align: center; }
@@ -84,17 +127,22 @@
     <h1>斗鱼星推荐</h1>
     <div class="header-btns" style="width: 68px;"></div>
   </div>
-  
+  
   <div class="stats-panel">
     <div class="stat-row">
       <div>已开包</div>
       <div><span id="count">0</span> / 50</div>
     </div>
-    <div class="stat-row" id="remainRow">
-      <div>距离收网还剩</div>
-      <div><span id="remain">50</span> 个</div>
+    <div class="progress-container">
+      <div class="progress-labels">
+        <div>收网进度</div>
+        <div id="remainText">还剩 50 个</div>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
     </div>
-    <div class="stat-row">
+    <div class="stat-row" style="margin-top: 8px;">
       <div>当前总金币</div>
       <div><span id="gold" style="color:#fbbf24">0</span></div>
     </div>
@@ -110,7 +158,7 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  
+  
   <div class="control-panel">
     <button class="btn-action btn-backup" id="btnManualBackup">📋 备份</button>
     <button class="btn-action btn-history" id="btnHistory">📊 战绩</button>
@@ -122,9 +170,9 @@
     <div class="help-content">
       <h2>📖 怎么用？</h2>
       <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。</p>
-      <p>2️⃣ <b>预估收网：</b>顶部显示剩余包数，快满时变色警告。</p>
-      <p>3️⃣ <b>历史战绩：</b>点“📊 战绩”查看过往数据。</p>
-      <p>4️⃣ <b>防误触：</b>点“🔓 解锁”变成锁定状态，防止手滑。</p>
+      <p>2️⃣ <b>长按取消：</b>点亮后，长按格子 1 秒即可熄灭并清空数据。</p>
+      <p>3️⃣ <b>快捷选数：</b>点数字会发光，滑动列表选中的感觉更准。</p>
+      <p>4️⃣ <b>进度条：</b>顶部进度条实时显示收网进度，快满时有警告色。</p>
       <button class="btn-got-it" id="btnCloseHelp">知道啦</button>
     </div>
   </div>
@@ -146,27 +194,36 @@
       </div>
       <button class="btn-close" id="btnCloseModal">✔️ 完成</button>
     </div>
-    <div class="number-grid" id="coinGrid"></div>
-    <div class="number-grid hidden" id="starGrid"></div>
+    
+    <div class="number-container" id="coinContainer">
+      <div class="number-grid" id="coinGrid"></div>
+    </div>
+    <div class="number-container hidden" id="starContainer">
+      <div class="number-grid" id="starGrid"></div>
+    </div>
   </div>
 
 <script>
   const TOTAL = 50;
   const grid = document.getElementById('grid');
   const countEl = document.getElementById('count');
-  const remainEl = document.getElementById('remain');
-  const remainRow = document.getElementById('remainRow');
+  const remainText = document.getElementById('remainText');
+  const progressBar = document.getElementById('progressBar');
   const goldEl = document.getElementById('gold');
   const starEl = document.getElementById('star');
   const initialGoldEl = document.getElementById('initialGold');
   const profitText = document.getElementById('profitText');
   const setInitialBtn = document.getElementById('setInitialBtn');
   const clearBtn = document.getElementById('clearBtn');
+  
   const numModal = document.getElementById('numModal');
   const modalBoxNum = document.getElementById('modalBoxNum');
   const coinGrid = document.getElementById('coinGrid');
   const starGrid = document.getElementById('starGrid');
+  const coinContainer = document.getElementById('coinContainer');
+  const starContainer = document.getElementById('starContainer');
   const btnCloseModal = document.getElementById('btnCloseModal');
+
   const tabCoin = document.getElementById('tabCoin');
   const tabStar = document.getElementById('tabStar');
   const btnHelp = document.getElementById('btnHelp');
@@ -176,6 +233,7 @@
   const historyModal = document.getElementById('historyModal');
   const btnCloseHistory = document.getElementById('btnCloseHistory');
   const historyList = document.getElementById('historyList');
+  
   const ledgerToggle = document.getElementById('ledgerToggle');
   const ledgerArea = document.getElementById('ledgerArea');
   const btnManualBackup = document.getElementById('btnManualBackup');
@@ -185,6 +243,10 @@
   let currentEditBox = null;
   let appData = { boxes: {}, initialGold: 0, lastDate: "", isLocked: false, isLight: false, history: [] };
 
+  // 长按事件相关变量
+  let pressTimer = null;
+  let isLongPress = false;
+
   function getTodayStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -192,7 +254,7 @@
 
   function saveData() {
     const dataStr = JSON.stringify(appData);
-    try { localStorage.setItem('douyu_data_v17', dataStr); } catch(e) {}
+    try { localStorage.setItem('douyu_data_v18', dataStr); } catch(e) {}
     try { window.name = "DOUYU_" + dataStr; } catch(e) {}
     try { history.replaceState(null, null, "#" + encodeURIComponent(dataStr)); } catch(e) {}
   }
@@ -206,7 +268,7 @@
       try { data = JSON.parse(window.name.replace("DOUYU_", "")); } catch(e) {}
     }
     if (!data) {
-      try { const saved = localStorage.getItem('douyu_data_v17'); if (saved) data = JSON.parse(saved); } catch(e) {}
+      try { const saved = localStorage.getItem('douyu_data_v18'); if (saved) data = JSON.parse(saved); } catch(e) {}
     }
     if (data) {
       if (data.boxes !== undefined) appData = { ...appData, ...data };
@@ -221,12 +283,12 @@
       if (hadData && Object.keys(appData.boxes).length > 0) {
         archiveData();
       }
-      appData.boxes = {}; 
+      appData.boxes = {}; 
       appData.initialGold = oldGold;
       appData.lastDate = today;
       saveData();
     }
-    
+    
     if (appData.isLocked) { document.body.classList.add('locked'); btnLock.textContent = "🔒 已锁定"; }
     if (appData.isLight) { document.body.classList.add('light-mode'); btnTheme.textContent = "🌞"; }
   }
@@ -234,20 +296,13 @@
   function archiveData() {
     const keys = Object.keys(appData.boxes);
     if (keys.length === 0) return;
-    let totalGold = 0;
-    let totalStar = 0;
+    let totalGold = 0, totalStar = 0;
     keys.forEach(k => {
       totalGold += Number(appData.boxes[k].coin) || 0;
       totalStar += Number(appData.boxes[k].star) || 0;
     });
-    
-    const record = {
-      date: appData.lastDate || "历史记录",
-      boxes: keys.length,
-      gold: totalGold,
-      star: totalStar
-    };
-    
+    
+    const record = { date: appData.lastDate || "历史记录", boxes: keys.length, gold: totalGold, star: totalStar };
     if(appData.history.length > 0 && appData.history[0].date === record.date) return;
     appData.history.unshift(record);
     if (appData.history.length > 30) appData.history.pop();
@@ -256,26 +311,81 @@
   loadData();
   updateStats();
 
+  // 生成 50 个打卡按钮（加入长按逻辑）
   for (let i = 1; i <= TOTAL; i++) {
     const b = document.createElement('button');
     b.className = 'btn';
     b.dataset.index = i;
     renderButtonContent(b, i);
-    b.addEventListener('click', () => {
+    
+    // 触摸开始
+    b.addEventListener('touchstart', (e) => {
       if (document.body.classList.contains('locked')) return;
-      if (!appData.boxes[i]) {
-        appData.boxes[i] = { coin: 0, star: 0 };
-        b.classList.add('active');
-        renderButtonContent(b, i);
-        saveData();
-        updateStats();
-      } else {
-        openNumberModal(i);
+      isLongPress = false;
+      pressTimer = setTimeout(() => {
+        isLongPress = true;
+        if (appData.boxes[i]) {
+          if (navigator.vibrate) navigator.vibrate(50); // 震动反馈
+          delete appData.boxes[i];
+          b.classList.remove('active');
+          renderButtonContent(b, i);
+          saveData();
+          updateStats();
+        }
+      }, 1000); // 1秒长按
+    }, {passive: true});
+
+    // 触摸结束
+    b.addEventListener('touchend', (e) => {
+      clearTimeout(pressTimer);
+      if (!isLongPress && !document.body.classList.contains('locked')) {
+        if (!appData.boxes[i]) {
+          appData.boxes[i] = { coin: 0, star: 0 };
+          b.classList.add('active');
+          renderButtonContent(b, i);
+          saveData();
+          updateStats();
+        } else {
+          openNumberModal(i);
+        }
       }
     });
+
+    // 鼠标点击（兼容电脑端）
+    b.addEventListener('mousedown', (e) => {
+      if (document.body.classList.contains('locked')) return;
+      isLongPress = false;
+      pressTimer = setTimeout(() => {
+        isLongPress = true;
+        if (appData.boxes[i]) {
+          delete appData.boxes[i];
+          b.classList.remove('active');
+          renderButtonContent(b, i);
+          saveData();
+          updateStats();
+        }
+      }, 1000);
+    });
+
+    b.addEventListener('mouseup', (e) => {
+      clearTimeout(pressTimer);
+      if (!isLongPress && !document.body.classList.contains('locked')) {
+        if (!appData.boxes[i]) {
+          appData.boxes[i] = { coin: 0, star: 0 };
+          b.classList.add('active');
+          renderButtonContent(b, i);
+          saveData();
+          updateStats();
+        } else {
+          openNumberModal(i);
+        }
+      }
+    });
+
     grid.appendChild(b);
   }
 
+  // 生成数字按钮（加入选中特效回调）
   for (let i = 1; i <= 100; i++) {
     const nb = document.createElement('button');
     nb.className = 'num-btn';
@@ -286,6 +396,10 @@
         saveData(); updateStats();
         const mainBtn = grid.querySelector(`.btn[data-index="${currentEditBox}"]`);
         if (mainBtn) renderButtonContent(mainBtn, currentEditBox);
+        
+        // 选中特效
+        nb.classList.add('clicked');
+        setTimeout(() => nb.classList.remove('clicked'), 200);
       }
     });
     coinGrid.appendChild(nb);
@@ -295,13 +409,16 @@
     const nb = document.createElement('button');
     nb.className = 'num-btn';
     nb.textContent = i;
-    nb.style.color = '#a78bfa';
     nb.addEventListener('click', () => {
       if (currentEditBox !== null) {
         appData.boxes[currentEditBox].star = i;
         saveData(); updateStats();
         const mainBtn = grid.querySelector(`.btn[data-index="${currentEditBox}"]`);
         if (mainBtn) renderButtonContent(mainBtn, currentEditBox);
+        
+        // 选中特效
+        nb.classList.add('clicked-star');
+        setTimeout(() => nb.classList.remove('clicked-star'), 200);
       }
     });
     starGrid.appendChild(nb);
@@ -336,10 +453,10 @@
   function switchTab(type) {
     if (type === 'coin') {
       tabCoin.classList.add('active'); tabStar.classList.remove('active');
-      coinGrid.classList.remove('hidden'); starGrid.classList.add('hidden');
+      coinContainer.classList.remove('hidden'); starContainer.classList.add('hidden');
     } else {
       tabStar.classList.add('active'); tabCoin.classList.remove('active');
-      starGrid.classList.remove('hidden'); coinGrid.classList.add('hidden');
+      starContainer.classList.remove('hidden'); coinContainer.classList.add('hidden');
     }
   }
   tabCoin.addEventListener('click', () => switchTab('coin'));
@@ -348,16 +465,22 @@
   function updateStats() {
     const keys = Object.keys(appData.boxes);
     countEl.textContent = keys.length;
-    const remain = TOTAL - keys.length;
-    remainEl.textContent = remain;
-    if (remain <= 5 && remain > 0) remainRow.className = 'stat-row warning';
-    else if (remain === 0) remainRow.className = 'stat-row danger';
-    else remainRow.className = 'stat-row';
+    
+    // 进度条更新逻辑
+    const percent = (keys.length / TOTAL) * 100;
+    progressBar.style.width = `${percent}%`;
+    remainText.textContent = `还剩 ${TOTAL - keys.length} 个`;
+    
+    progressBar.className = 'progress-bar'; // 重置
+    if (keys.length >= TOTAL) {
+      progressBar.classList.add('danger');
+    } else if (TOTAL - keys.length <= 5) {
+      progressBar.classList.add('warning');
+    }
 
-    let totalGold = 0;
-    let totalStar = 0;
-    keys.forEach(k => { 
-      totalGold += Number(appData.boxes[k].coin) || 0; 
+    let totalGold = 0, totalStar = 0;
+    keys.forEach(k => { 
+      totalGold += Number(appData.boxes[k].coin) || 0; 
       totalStar += Number(appData.boxes[k].star) || 0;
     });
     goldEl.textContent = totalGold;
@@ -424,7 +547,7 @@
     temp.value = str;
     document.body.appendChild(temp);
     temp.select();
-    try { document.execCommand('copy'); alert('备份已复制！\n请发到微信文件传输助手。'); } 
+    try { document.execCommand('copy'); alert('备份已复制！\n请发到微信文件传输助手。'); } 
     catch(e) { prompt('请手动长按复制：', str); }
     document.body.removeChild(temp);
   });
