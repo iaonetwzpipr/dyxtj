@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>斗鱼星推荐打卡</title>
+<style>
+:root{--bg:#f1f5f9;--panel-bg:#fff;--panel-border:#cbd5e1;--text:#334155;--text-muted:#94a3b8;--btn-bg:#f8fafc;--btn-border:#cbd5e1;--btn-text:#64748b;--btn-active-bg:#0ea5e9;--btn-active-border:#38bdf8;--btn-active-text:#fff}
+body.dark-mode{--bg:#0f172a;--panel-bg:#1e293b;--panel-border:#334155;--text:#e2e8f0;--text-muted:#64748b;--btn-bg:#1e293b;--btn-border:#334155;--btn-text:#94a3b8;--btn-active-bg:#38bdf8;--btn-active-border:#7dd3fc;--btn-active-text:#0f172a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;user-select:none;-webkit-user-select:none;transition:background .3s,color .3s;-webkit-touch-callout:none}
+.header-area{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;width:100%;max-width:400px}
+h1{font-size:20px;margin:0;font-weight:600;flex:1;text-align:center}
+.header-btns{display:flex;gap:8px}
+.btn-icon{background:var(--panel-bg);color:var(--text);border:1px solid var(--panel-border);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold;cursor:pointer}
+.stats-panel,.task-panel{display:flex;flex-direction:column;gap:12px;margin-bottom:20px;background:var(--panel-bg);padding:15px;border-radius:12px;border:1px solid var(--panel-border);width:100%;max-width:400px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.stat-row span{color:#38bdf8;font-size:20px}
+.stat-row.star span{color:#a78bfa}
+.progress-container{margin-top:5px}
+.progress-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);margin-bottom:5px;font-weight:bold}
+.progress-bg{width:100%;height:12px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--panel-border)}
+.progress-bar{height:100%;width:0%;background:#38bdf8;border-radius:6px;transition:width .3s}
+.progress-bar.warning{background:#f59e0b}
+.progress-bar.danger{background:linear-gradient(90deg,#ef4444,#fbbf24,#ef4444);background-size:200% 100%;animation:flow 1s linear infinite}
+@keyframes flow{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.ledger-toggle{text-align:center;font-size:12px;color:var(--text-muted);cursor:pointer;margin-top:4px;padding:4px}
+.ledger-area{display:none;flex-direction:column;gap:8px;background:var(--bg);padding:10px;border-radius:8px;margin-top:8px;border:1px solid var(--panel-border)}
+.ledger-area.show{display:flex}
+.ledger-btn-group{display:flex;gap:8px}
+.initial-gold-btn,.final-gold-btn{flex:1;background:var(--panel-border);color:var(--text);border:1px dashed var(--text-muted);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer}
+.profit-text{font-size:14px;font-weight:bold;color:#10b981;text-align:center;margin-top:5px}
+.profit-text.negative{color:#ef4444}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(500px,100%)}
+.btn{aspect-ratio:1/1;border:2px solid var(--btn-border);border-radius:10px;background:var(--btn-bg);color:var(--btn-text);font-size:16px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;transition:all .15s;touch-action:none;min-width:0}
+.btn.active{background:var(--btn-active-bg);border-color:var(--btn-active-border);color:var(--btn-active-text)}
+.coin-tag,.star-tag,.time-tag{font-size:9px;font-weight:bold;padding:1px 3px;border-radius:4px;margin-top:1px;line-height:1.2}
+.coin-tag{color:#b45309;background:#fef3c7}.star-tag{color:#6d28d9;background:#ede9fe}
+.time-tag{color:rgba(0,0,0,.5);font-size:8px;margin-top:2px}
+body.dark-mode .time-tag{color:rgba(255,255,255,.6)}
+.pagination{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;max-width:500px;margin:14px 0 22px}
+.page-btn{border:1px solid var(--panel-border);border-radius:9px;background:var(--panel-bg);color:var(--text);padding:9px 15px;font-size:14px;font-weight:bold;cursor:pointer}
+.page-btn:disabled{opacity:.35;cursor:not-allowed}
+#pageInfo{font-size:13px;font-weight:bold;color:var(--text-muted);min-width:90px;text-align:center}
+.task-panel{gap:10px;margin-top:0}
+.task-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--text);padding:0;text-align:left;font:inherit;cursor:pointer}
+.task-header-title{font-size:15px;font-weight:bold}
+.task-heading-right{display:flex;align-items:center;gap:10px}
+.task-total{font-size:20px;color:#f59e0b}
+.task-chevron{font-size:12px;color:var(--text-muted)}
+.task-body{display:flex;flex-direction:column;gap:10px}
+.task-body.collapsed{display:none}
+.task-add-btn{width:100%;border:0;border-radius:9px;padding:11px;background:#0ea5e9;color:white;font-size:14px;font-weight:bold;cursor:pointer}
+.task-list{display:flex;flex-direction:column;gap:8px}
+.task-empty{text-align:center;color:var(--text-muted);font-size:13px;padding:8px}
+.task-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;background:var(--bg);border:1px solid var(--panel-border);border-radius:8px}
+.task-info{min-width:0;flex:1}
+.task-name{font-size:14px;font-weight:bold;word-break:break-all}
+.task-time{font-size:11px;color:var(--text-muted);margin-top:4px}
+.task-amount{color:#f59e0b;font-size:15px;font-weight:bold;white-space:nowrap}
+.task-delete{border:0;border-radius:6px;background:#fee2e2;color:#dc2626;padding:6px 9px;font-size:12px;cursor:pointer}
+body.dark-mode .task-delete{background:#7f1d1d;color:#fecaca}
+body.locked .task-add-btn,body.locked .task-delete{pointer-events:none;opacity:.5}
+.backup-panel{display:flex;gap:9px;width:100%;max-width:400px;margin:0 0 8px}
+.backup-btn{flex:1;min-width:0;padding:11px 6px;border:0;border-radius:10px;font-size:13px;font-weight:bold;cursor:pointer}
+.btn-export{background:#0d9488;color:#fff}.btn-import{background:#64748b;color:#fff}
+.backup-note{width:100%;max-width:400px;margin:0 0 10px;text-align:center;color:var(--text-muted);font-size:11px;line-height:1.5}
+.control-panel{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;justify-content:center;width:100%;max-width:400px}
+.btn-action{flex:1;min-width:80px;padding:12px 5px;font-size:14px;font-weight:600;border:0;border-radius:12px;cursor:pointer}
+.btn-clear{background:#ef4444;color:#fff}.btn-history{background:#8b5cf6;color:#fff}.btn-lock{background:#f8fafc;color:#334155;border:1px solid #cbd5e1}
+body.dark-mode .btn-lock{background:#475569;color:#fff;border:0}
+body.locked .btn-lock{background:#f59e0b!important;color:#fff!important}
+.btn-batch{background:#f59e0b;color:#fff}
+body.locked .btn-batch{opacity:.5}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.9);display:none;flex-direction:column;z-index:100;padding:20px;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal-header{display:flex;flex-direction:column;align-items:center;margin-bottom:15px}
+.modal-title{font-size:16px;font-weight:bold;margin-bottom:12px;color:#fff}
+.tab-container{display:flex;background:#1e293b;border-radius:12px;overflow:hidden;width:100%;max-width:400px;border:1px solid #334155}
+.tab-btn{flex:1;padding:12px;background:transparent;border:0;color:#94a3b8;font-size:15px;font-weight:bold;cursor:pointer}
+.tab-btn.active{background:#38bdf8;color:#0f172a}.tab-btn.active.star-tab{background:#a78bfa;color:#0f172a}
+.btn-close{margin-top:15px;background:#334155;color:#fff;border:0;padding:8px 24px;border-radius:20px;font-size:14px;font-weight:bold;cursor:pointer}
+.number-container{width:100%;max-width:500px;margin:0 auto;background:var(--panel-bg);border-radius:12px;border:1px solid var(--panel-border);overflow:hidden}
+.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--panel-border)}
+@media(min-width:600px){.number-grid{grid-template-columns:repeat(10,1fr)}}
+.num-btn{background:var(--bg);border:0;color:var(--text);font-size:16px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:12px 0}
+.num-btn.clicked{background:#38bdf8;color:#0f172a}.num-btn.clicked-star{background:#a78bfa;color:#fff}
+.batch-content,.help-content,.history-content{background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:16px;padding:20px;max-width:400px;margin:40px auto;font-size:15px;color:var(--text)}
+.batch-content{max-width:350px;text-align:center}.batch-content h2{margin-top:0;color:#f59e0b;font-size:18px}
+.batch-options{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:15px}
+.batch-opt-btn{background:var(--bg);border:1px solid var(--panel-border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;flex:1;min-width:80px}
+.batch-custom{display:flex;gap:10px;margin-top:15px}
+.batch-custom input{flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid var(--panel-border);background:var(--bg);color:var(--text);font-size:16px;text-align:center}
+.batch-custom button{background:#f59e0b;color:#fff;border:0;padding:0 20px;border-radius:8px;font-weight:bold}
+.help-content h2,.history-content h2{margin-top:0;color:#38bdf8;font-size:18px;text-align:center}
+.history-item{background:var(--bg);padding:10px;border-radius:8px;margin-bottom:10px;border-left:4px solid #8b5cf6}
+.history-date{font-weight:bold;color:#8b5cf6;margin-bottom:4px}
+.btn-got-it{display:block;width:100%;margin-top:20px;padding:12px;background:#38bdf8;color:#0f172a;font-size:16px;font-weight:bold;border:0;border-radius:10px;cursor:pointer}
+.hidden{display:none!important}
+.finish-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.75);align-items:center;justify-content:center;padding:20px}
+.finish-modal.show{display:flex}
+.finish-card{width:100%;max-width:340px;background:var(--panel-bg);color:var(--text);border:1px solid var(--panel-border);border-radius:22px;padding:30px 22px;text-align:center;box-shadow:0 15px 50px rgba(0,0,0,.3);animation:finishPop .3s ease}
+.finish-icon{font-size:55px;margin-bottom:12px}.finish-card h2{font-size:22px;margin:0 0 15px}
+.finish-card p{font-size:14px;line-height:1.7;margin:5px 0;color:var(--text-muted)}
+.finish-card button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:15px;font-size:16px;font-weight:bold;cursor:pointer}
+.finish-daily-btn{background:linear-gradient(135deg,#ffb347,#ff7b54);color:white}
+.finish-later-btn{background:var(--btn-bg);color:var(--text);border:1px solid var(--panel-border)!important;margin-top:10px!important}
+@keyframes finishPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="header-area">
+  <div class="header-btns"><button class="btn-icon" id="btnTheme">🌞</button><button class="btn-icon" id="btnHelp">❓</button></div>
+  <h1>斗鱼星推荐</h1><div class="header-btns" style="width:68px"></div>
+</div>
+
+<div class="stats-panel">
+  <div class="stat-row"><div>已开包</div><div><span id="count">0</span> / 50</div></div>
+  <div class="progress-container">
+    <div class="progress-labels"><div>收网进度</div><div id="remainText">还剩 50 个</div></div>
+    <div class="progress-bg"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+  <div class="stat-row" style="margin-top:8px"><div>当前总金币</div><div><span id="gold" style="color:#fbbf24">0</span></div></div>
+  <div class="stat-row star"><div>当前星光棒</div><div><span id="star">0</span></div></div>
+  <div class="ledger-toggle" id="ledgerToggle">▼ 展开/收起利润小账本</div>
+  <div class="ledger-area" id="ledgerArea">
+    <div class="ledger-btn-group">
+      <button class="initial-gold-btn" id="setInitialBtn">初始: <span id="initialGold">0</span></button>
+      <button class="final-gold-btn" id="setFinalBtn">结算: <span id="finalGold">--</span></button>
+    </div>
+    <div class="profit-text" id="profitText">今日纯利润：待结算</div>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+<div class="pagination">
+  <button class="page-btn" id="prevPageBtn">← 上一页</button>
+  <span id="pageInfo">第 1 页 / 共 2 页</span>
+  <button class="page-btn" id="nextPageBtn">下一页 →</button>
+</div>
+
+<div class="task-panel">
+  <button class="task-heading" id="taskToggle" type="button" aria-expanded="true">
+    <span class="task-header-title">🪙 其他任务金币</span>
+    <span class="task-heading-right"><span class="task-total" id="taskTotal">0</span><span class="task-chevron" id="taskChevron">▲</span></span>
+  </button>
+  <div class="task-body" id="taskBody">
+    <button class="task-add-btn" id="addTaskBtn">＋ 添加一项任务金币</button>
+    <div class="task-list" id="taskList"><div class="task-empty">还没有录入其他任务</div></div>
+  </div>
+</div>
+
+<div class="backup-panel">
+  <button class="backup-btn btn-export" id="exportBtn">💾 下载数据备份</button>
+  <button class="backup-btn btn-import" id="importBtn">📂 导入备份恢复</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<div class="backup-note">备份会下载为 JSON 文件，请妥善保存；更换设备后可通过「导入备份」恢复。</div>
+
+<div class="control-panel">
+  <button class="btn-action btn-batch" id="btnBatch">🔢 批量</button>
+  <button class="btn-action btn-history" id="btnHistory">📊 战绩</button>
+  <button class="btn-action btn-lock" id="btnLock">🔓 解锁</button>
+  <button class="btn-action btn-clear" id="clearBtn">🗑️ 清空</button>
+</div>
+
+<div class="modal-overlay" id="helpModal"><div class="help-content">
+  <h2>📖 怎么用？</h2>
+  <p>1️⃣ <b>单点打卡：</b>点亮格子，记录收益。长按0.5秒直接取消。</p>
+  <p>2️⃣ <b>批量补录：</b>点🔢批量，一键补多个空格子。</p>
+  <p>3️⃣ <b>其他任务：</b>每完成一个任务，就单独录入名称和金币；任务面板可折叠。</p>
+  <p>4️⃣ <b>利润计算：</b>最终纯利润 = 最终结算金币 - 初始金币。</p>
+  <p>5️⃣ <b>历史战绩：</b>跨天自动归档昨天的数据。</p>
+  <p>6️⃣ <b>数据备份：</b>下载 JSON 备份文件；需要恢复时选择备份文件导入。</p>
+  <button class="btn-got-it" id="btnCloseHelp">知道啦</button>
+</div></div>
+
+<div class="modal-overlay" id="historyModal"><div class="history-content">
+  <h2>📊 历史战绩</h2><div id="historyList"></div>
+  <button class="btn-got-it" id="btnCloseHistory" style="background:#8b5cf6;color:#fff">关闭</button>
+</div></div>
+
+<div class="modal-overlay" id="batchModal"><div class="batch-content">
+  <h2>🔢 批量补录</h2><p style="color:var(--text-muted);font-size:14px">自动按顺序点亮空余格子</p>
+  <div class="batch-options">
+    <button class="batch-opt-btn" data-val="1">+1</button><button class="batch-opt-btn" data-val="3">+3</button>
+    <button class="batch-opt-btn" data-val="5">+5</button><button class="batch-opt-btn" data-val="10">+10</button>
+  </div>
+  <div class="batch-custom"><input type="number" id="batchInput" placeholder="自定义数量" inputmode="numeric"><button id="btnBatchConfirm">确认</button></div>
+  <button class="btn-got-it" id="btnCloseBatch" style="background:#475569;color:#fff">取消</button>
+</div></div>
+
+<div class="modal-overlay" id="numModal">
+  <div class="modal-header">
+    <div class="modal-title">第 <span id="modalBoxNum">1</span> 个包，获得了什么？</div>
+    <div class="tab-container"><button class="tab-btn active" id="tabCoin">💰 金币</button><button class="tab-btn star-tab" id="tabStar">✨ 星光棒</button></div>
+    <button class="btn-close" id="btnCloseModal">✔️ 完成</button>
+  </div>
+  <div class="number-container" id="coinContainer"><div class="number-grid" id="coinGrid"></div></div>
+  <div class="number-container hidden" id="starContainer"><div class="number-grid" id="starGrid"></div></div>
+</div>
+
+<div id="finishModal" class="finish-modal"><div class="finish-card">
+  <div class="finish-icon">🎉</div><h2>恭喜完成今日 50 包！</h2>
+  <p>今日打卡目标已全部达成！</p><p>辛苦啦，接下来继续完成每日任务吧！</p>
+  <button id="btnGoDaily" class="finish-daily-btn">🌟 进入每日任务</button>
+  <button id="btnLater" class="finish-later-btn">稍后再说</button>
+</div></div>
+
+<script>
+'use strict';
+const TOTAL=50, PAGE_SIZE=25;
+const DAILY_TASK_URL='https://iaonetwzpipr.github.io/dailytask/';
+const STORAGE_KEY='douyu_data_v22';
+const $=id=>document.getElementById(id);
+const grid=$('grid'),countEl=$('count'),remainText=$('remainText'),progressBar=$('progressBar'),
+goldEl=$('gold'),starEl=$('star'),initialGoldEl=$('initialGold'),finalGoldEl=$('finalGold'),
+profitText=$('profitText'),setInitialBtn=$('setInitialBtn'),setFinalBtn=$('setFinalBtn'),
+clearBtn=$('clearBtn'),numModal=$('numModal'),modalBoxNum=$('modalBoxNum'),
+coinGrid=$('coinGrid'),starGrid=$('starGrid'),coinContainer=$('coinContainer'),
+starContainer=$('starContainer'),btnCloseModal=$('btnCloseModal'),tabCoin=$('tabCoin'),
+tabStar=$('tabStar'),helpModal=$('helpModal'),historyModal=$('historyModal'),
+historyList=$('historyList'),ledgerToggle=$('ledgerToggle'),ledgerArea=$('ledgerArea'),
+btnLock=$('btnLock'),btnTheme=$('btnTheme'),batchModal=$('batchModal'),
+batchInput=$('batchInput'),finishModal=$('finishModal');
+let currentEditBox=null,currentPage=0;
+
+let appData={boxes:{},initialGold:0,finalGold:null,lastDate:'',isLocked:false,isLight:true,history:[],finishPromptShown:false,tasks:[]};
+
+function getTodayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function getNowTimeStr(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function saveData(){
+  const s=JSON.stringify(appData);
+  try{localStorage.setItem(STORAGE_KEY,s);}catch(e){console.warn('localStorage保存失败',e);}
+  try{window.name='DOUYU_'+s;}catch(e){}
+  try{history.replaceState(null,null,'#'+encodeURIComponent(s));}catch(e){}
+}
+function normalizeData(data){
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('备份文件格式不正确。');
+  const source=(data.data&&typeof data.data==='object')?data.data:data;
+  if(!source.boxes||typeof source.boxes!=='object'||Array.isArray(source.boxes))throw new Error('备份中没有有效的打卡数据。');
+  const clean={...appData,...source};
+  clean.boxes=source.boxes||{};
+  clean.history=Array.isArray(source.history)?source.history:[];
+  clean.tasks=Array.isArray(source.tasks)?source.tasks:[];
+  clean.initialGold=Number.isFinite(Number(source.initialGold))?Number(source.initialGold):0;
+  clean.finalGold=(source.finalGold===null||source.finalGold===undefined||source.finalGold==='')?null:Number(source.finalGold);
+  clean.isLocked=!!source.isLocked;
+  clean.isLight=source.isLight!==false;
+  clean.finishPromptShown=!!source.finishPromptShown;
+  clean.lastDate=source.lastDate||getTodayStr();
+  return clean;
+}
+function loadData(){
+  let data=null;
+  if(location.hash.length>1){try{data=JSON.parse(decodeURIComponent(location.hash.substring(1)));}catch(e){}}
+  if(!data&&window.name&&window.name.startsWith('DOUYU_')){try{data=JSON.parse(window.name.slice(6));}catch(e){}}
+  if(!data){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved)data=JSON.parse(saved);}catch(e){}}
+  if(data){try{appData=normalizeData(data);}catch(e){console.warn('读取旧数据失败',e);}}
+  const today=getTodayStr();
+  if(appData.lastDate!==today){
+    const oldInitial=appData.initialGold||0;
+    const hadData=appData.lastDate!==''&&(Object.keys(appData.boxes).length>0||appData.tasks.length>0);
+    if(hadData)archiveData();
+    appData.boxes={};appData.tasks=[];appData.initialGold=oldInitial;appData.finalGold=null;
+    appData.finishPromptShown=false;appData.lastDate=today;saveData();
+  }
+  if(appData.isLight===false){document.body.classList.add('dark-mode');btnTheme.textContent='🌙';}
+  else{document.body.classList.remove('dark-mode');btnTheme.textContent='🌞';}
+  if(appData.isLocked){document.body.classList.add('locked');btnLock.textContent='🔒 已锁定';}
+  else{document.body.classList.remove('locked');btnLock.textContent='🔓 解锁';}
+}
+function getBoxGold(){return Object.values(appData.boxes).reduce((sum,item)=>sum+(Number(item.coin)||0),0);}
+function getTaskGold(){return appData.tasks.reduce((sum,item)=>sum+(Number(item.gold)||0),0);}
+function archiveData(){
+  const keys=Object.keys(appData.boxes),taskCopy=appData.tasks.map(t=>({...t}));
+  if(keys.length===0&&taskCopy.length===0)return;
+  let totalStar=0;keys.forEach(k=>{totalStar+=Number(appData.boxes[k].star)||0;});
+  const record={date:appData.lastDate||'历史记录',boxes:keys.length,boxGold:getBoxGold(),taskGold:getTaskGold(),tasks:taskCopy,gold:getBoxGold()+getTaskGold(),star:totalStar,initialGold:appData.initialGold||0,finalGold:appData.finalGold,profit:appData.finalGold!==null?Number(appData.finalGold)-Number(appData.initialGold||0):null};
+  if(appData.history.length>0&&appData.history[0].date===record.date)return;
+  appData.history.unshift(record);if(appData.history.length>30)appData.history.pop();
+}
+function renderButtonContent(btn,index){
+  if(!btn)return;
+  const data=appData.boxes[index];
+  if(!data){btn.innerHTML=`<span>${index}</span>`;btn.classList.remove('active');}
+  else{
+    btn.classList.add('active');let html=`<span>${index}</span>`,tags='';
+    if(data.coin>0)tags+=`<div class="coin-tag">+${data.coin}</div>`;
+    if(data.star>0)tags+=`<div class="star-tag">✨${data.star}</div>`;
+    if(data.time)tags+=`<div class="time-tag">${escapeHTML(data.time)}</div>`;
+    btn.innerHTML=html+tags;
+  }
+}
+function renderGridPage(){
+  grid.innerHTML='';
+  const start=currentPage*PAGE_SIZE+1,end=Math.min(start+PAGE_SIZE-1,TOTAL);
+  for(let i=start;i<=end;i++){
+    const b=document.createElement('button');b.className='btn';b.dataset.index=i;renderButtonContent(b,i);
+    let pressTimer=null,isLongPress=false;
+    b.addEventListener('pointerdown',e=>{
+      if(document.body.classList.contains('locked')||e.button!==0)return;
+      e.preventDefault();clearTimeout(pressTimer);isLongPress=false;
+      try{b.setPointerCapture(e.pointerId);}catch(err){}
+      pressTimer=setTimeout(()=>{
+        isLongPress=true;
+        if(appData.boxes[i]){if(navigator.vibrate)navigator.vibrate(50);delete appData.boxes[i];renderButtonContent(b,i);saveData();updateStats();}
+      },500);
+    });
+    b.addEventListener('pointerup',()=>{
+      clearTimeout(pressTimer);if(isLongPress){isLongPress=false;return;}
+      if(document.body.classList.contains('locked'))return;
+      if(!appData.boxes[i]){appData.boxes[i]={coin:0,star:0,time:getNowTimeStr()};renderButtonContent(b,i);saveData();updateStats();}
+      else openNumberModal(i);
+    });
+    b.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);isLongPress=false;});
+    b.addEventListener('lostpointercapture',()=>clearTimeout(pressTimer));
+    grid.appendChild(b);
+  }
+  $('pageInfo').textContent=`第 ${currentPage+1} 页 / 共 ${Math.ceil(TOTAL/PAGE_SIZE)} 页`;
+  $('prevPageBtn').disabled=currentPage===0;
+  $('nextPageBtn').disabled=currentPage>=Math.ceil(TOTAL/PAGE_SIZE)-1;
+}
+$('prevPageBtn').addEventListener('click',()=>{if(currentPage>0){currentPage--;renderGridPage();}});
+$('nextPageBtn').addEventListener('click',()=>{if(currentPage<Math.ceil(TOTAL/PAGE_SIZE)-1){currentPage++;renderGridPage();}});
+function openNumberModal(index){
+  currentEditBox=index;modalBoxNum.textContent=index;
+  coinGrid.querySelectorAll('.num-btn').forEach(el=>el.classList.remove('clicked'));
+  starGrid.querySelectorAll('.num-btn').forEach(el=>el.classList.remove('clicked-star'));
+  const data=appData.boxes[index];
+  if(data){const c=coinGrid.querySelector(`[data-val="${data.coin}"]`),s=starGrid.querySelector(`[data-val="${data.star}"]`);if(c)c.classList.add('clicked');if(s)s.classList.add('clicked-star');}
+  switchTab('coin');numModal.classList.add('show');
+}
+function closeNumberModal(){numModal.classList.remove('show');currentEditBox=null;}
+btnCloseModal.addEventListener('click',closeNumberModal);
+function switchTab(type){
+  if(type==='coin'){tabCoin.classList.add('active');tabStar.classList.remove('active');coinContainer.classList.remove('hidden');starContainer.classList.add('hidden');}
+  else{tabStar.classList.add('active');tabCoin.classList.remove('active');starContainer.classList.remove('hidden');coinContainer.classList.add('hidden');}
+}
+tabCoin.addEventListener('click',()=>switchTab('coin'));tabStar.addEventListener('click',()=>switchTab('star'));
+for(let i=1;i<=100;i++){
+  const nb=document.createElement('button');nb.className='num-btn';nb.dataset.val=i;nb.textContent=i;
+  nb.addEventListener('click',()=>{
+    if(currentEditBox===null||!appData.boxes[currentEditBox])return;
+    appData.boxes[currentEditBox].coin=i;saveData();updateStats();
+    renderButtonContent(grid.querySelector(`[data-index="${currentEditBox}"]`),currentEditBox);
+    coinGrid.querySelectorAll('.num-btn').forEach(el=>el.classList.remove('clicked'));nb.classList.add('clicked');
+  });coinGrid.appendChild(nb);
+}
+for(let i=0;i<=50;i++){
+  const nb=document.createElement('button');nb.className='num-btn';nb.dataset.val=i;nb.textContent=i;
+  nb.addEventListener('click',()=>{
+    if(currentEditBox===null||!appData.boxes[currentEditBox])return;
+    appData.boxes[currentEditBox].star=i;saveData();updateStats();
+    renderButtonContent(grid.querySelector(`[data-index="${currentEditBox}"]`),currentEditBox);
+    starGrid.querySelectorAll('.num-btn').forEach(el=>el.classList.remove('clicked-star'));nb.classList.add('clicked-star');
+  });starGrid.appendChild(nb);
+}
+function updateStats(){
+  const keys=Object.keys(appData.boxes),doneCount=keys.length;
+  countEl.textContent=doneCount;const percent=doneCount/TOTAL*100;progressBar.style.width=`${percent}%`;
+  remainText.textContent=`还剩 ${TOTAL-doneCount} 个`;progressBar.className='progress-bar';
+  if(doneCount>=TOTAL)progressBar.classList.add('danger');else if(TOTAL-doneCount<=5)progressBar.classList.add('warning');
+  const boxGold=getBoxGold(),taskGold=getTaskGold();let totalStar=0;
+  keys.forEach(k=>{totalStar+=Number(appData.boxes[k].star)||0;});
+  goldEl.textContent=boxGold+taskGold;starEl.textContent=totalStar;$('taskTotal').textContent=taskGold;
+  initialGoldEl.textContent=appData.initialGold||0;
+  if(appData.finalGold!==null&&appData.finalGold!==undefined){
+    finalGoldEl.textContent=appData.finalGold;finalGoldEl.style.color='#10b981';
+    const profit=Number(appData.finalGold)-Number(appData.initialGold||0);
+    profitText.textContent='最终纯利润：'+(profit>0?'+':'')+profit;profitText.style.color=profit>=0?'#10b981':'#ef4444';
+  }else{finalGoldEl.textContent='--';finalGoldEl.style.color='inherit';profitText.textContent='今日纯利润：待结算';profitText.style.color='var(--text-muted)';}
+  renderTasks();
+  if(doneCount>=TOTAL&&!appData.finishPromptShown){appData.finishPromptShown=true;saveData();setTimeout(()=>finishModal.classList.add('show'),300);}
+  if(doneCount<TOTAL&&appData.finishPromptShown){appData.finishPromptShown=false;saveData();}
+}
+$('addTaskBtn').addEventListener('click',()=>{
+  if(document.body.classList.contains('locked')){alert('请先解锁再操作！');return;}
+  const name=prompt('请输入任务名称：');if(name===null)return;if(!name.trim()){alert('任务名称不能为空！');return;}
+  const amount=prompt('请输入这个任务获得的金币数量：');if(amount===null)return;
+  const value=Number(amount.trim());if(amount.trim()===''||!Number.isSafeInteger(value)||value<=0){alert('请输入大于0的整数金币！');return;}
+  appData.tasks.push({id:Date.now().toString()+Math.random().toString(36).slice(2,7),name:name.trim(),gold:value,time:getNowTimeStr()});
+  saveData();updateStats();
+});
+function renderTasks(){
+  const list=$('taskList');list.innerHTML='';
+  if(appData.tasks.length===0){list.innerHTML='<div class="task-empty">还没有录入其他任务</div>';return;}
+  appData.tasks.forEach(task=>{
+    const item=document.createElement('div');item.className='task-item';
+    const info=document.createElement('div');info.className='task-info';
+    const name=document.createElement('div');name.className='task-name';name.textContent=task.name;
+    const time=document.createElement('div');time.className='task-time';time.textContent='录入时间：'+(task.time||'--:--');
+    info.append(name,time);
+    const amount=document.createElement('div');amount.className='task-amount';amount.textContent='+'+task.gold;
+    const del=document.createElement('button');del.className='task-delete';del.textContent='删除';
+    del.addEventListener('click',()=>{
+      if(document.body.classList.contains('locked')){alert('请先解锁再操作！');return;}
+      if(!confirm(`确定删除任务「${task.name}」吗？`))return;
+      appData.tasks=appData.tasks.filter(t=>t.id!==task.id);saveData();updateStats();
+    });
+    item.append(info,amount,del);list.appendChild(item);
+  });
+}
+$('taskToggle').addEventListener('click',()=>{
+  const body=$('taskBody'),collapsed=body.classList.toggle('collapsed');
+  $('taskToggle').setAttribute('aria-expanded',String(!collapsed));$('taskChevron').textContent=collapsed?'▼':'▲';
+});
+$('btnGoDaily').addEventListener('click',()=>{window.location.href=DAILY_TASK_URL;});
+$('btnLater').addEventListener('click',()=>finishModal.classList.remove('show'));
+function renderHistory(){
+  historyList.innerHTML='';
+  if(appData.history.length===0){historyList.innerHTML='<p style="text-align:center;color:#94a3b8">暂无历史战绩，明天再来看看吧！</p>';return;}
+  appData.history.forEach(item=>{
+    const div=document.createElement('div');div.className='history-item';
+    let html=`<div class="history-date">📅 ${escapeHTML(item.date)}</div><div>开了 ${item.boxes||0} 个包</div><div>💰 开包金币：${item.boxGold??item.gold??0}</div><div>🪙 其他任务金币：${item.taskGold||0}</div><div>✨ 星光棒：${item.star||0}</div>`;
+    if(item.tasks&&item.tasks.length){html+='<div style="margin-top:6px;font-weight:bold">任务明细：</div>';item.tasks.forEach(t=>{html+=`<div style="font-size:13px;margin-top:3px">${escapeHTML(t.name)}：+${Number(t.gold)||0} 金币</div>`;});}
+    if(item.finalGold!==null&&item.finalGold!==undefined){html+=`<div style="margin-top:6px">初始金币：${item.initialGold||0}</div><div>最终结算：${item.finalGold}</div><div style="font-weight:bold;color:${item.profit>=0?'#10b981':'#ef4444'}">最终纯利润：${item.profit>0?'+':''}${item.profit}</div>`;}
+    else html+='<div style="margin-top:6px;color:#94a3b8">当日未填写最终结算金额</div>';
+    div.innerHTML=html;historyList.appendChild(div);
+  });
+}
+function escapeHTML(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ledgerToggle.addEventListener('click',()=>{
+  if(document.body.classList.contains('locked'))return;
+  const show=ledgerArea.classList.toggle('show');ledgerToggle.textContent=show?'▲ 收起利润小账本':'▼ 展开/收起利润小账本';
+});
+setInitialBtn.addEventListener('click',()=>{
+  if(document.body.classList.contains('locked'))return;
+  const val=prompt('请输入今日初始金币：',appData.initialGold);if(val===null)return;
+  const num=Number(val.trim());if(val.trim()===''||!Number.isSafeInteger(num)||num<0){alert('请输入有效的非负整数！');return;}
+  appData.initialGold=num;saveData();updateStats();
+});
+setFinalBtn.addEventListener('click',()=>{
+  if(document.body.classList.contains('locked'))return;
+  const current=appData.finalGold===null?'':appData.finalGold;
+  const val=prompt('请输入斗鱼账户里的最终结算金币（账户实际余额）：',current);if(val===null)return;
+  if(val.trim()==='')appData.finalGold=null;
+  else{const num=Number(val.trim());if(!Number.isSafeInteger(num)||num<0){alert('请输入有效的非负整数！');return;}appData.finalGold=num;}
+  saveData();updateStats();
+});
+clearBtn.addEventListener('click',()=>{
+  if(document.body.classList.contains('locked')){alert('请先解锁再清空！');return;}
+  if(!confirm('确定要清空所有记录吗？（不会计入历史战绩）'))return;
+  appData.boxes={};appData.tasks=[];appData.initialGold=0;appData.finalGold=null;appData.lastDate=getTodayStr();appData.finishPromptShown=false;
+  renderGridPage();finishModal.classList.remove('show');saveData();updateStats();
+});
+btnLock.addEventListener('click',()=>{
+  appData.isLocked=!appData.isLocked;
+  if(appData.isLocked){document.body.classList.add('locked');btnLock.textContent='🔒 已锁定';}
+  else{document.body.classList.remove('locked');btnLock.textContent='🔓 解锁';}
+  saveData();
+});
+btnTheme.addEventListener('click',()=>{
+  appData.isLight=!appData.isLight;
+  if(appData.isLight){document.body.classList.remove('dark-mode');btnTheme.textContent='🌞';}
+  else{document.body.classList.add('dark-mode');btnTheme.textContent='🌙';}
+  saveData();
+});
+$('btnHelp').addEventListener('click',()=>$('helpModal').classList.add('show'));
+$('btnCloseHelp').addEventListener('click',()=>$('helpModal').classList.remove('show'));
+$('btnHistory').addEventListener('click',()=>{renderHistory();historyModal.classList.add('show');});
+$('btnCloseHistory').addEventListener('click',()=>historyModal.classList.remove('show'));
+$('btnBatch').addEventListener('click',()=>{
+  if(document.body.classList.contains('locked')){alert('请先解锁再操作！');return;}
+  batchInput.value='';batchModal.classList.add('show');
+});
+$('btnCloseBatch').addEventListener('click',()=>batchModal.classList.remove('show'));
+document.querySelectorAll('.batch-opt-btn').forEach(btn=>btn.addEventListener('click',()=>doBatchAdd(Number(btn.dataset.val))));
+$('btnBatchConfirm').addEventListener('click',()=>{
+  const val=Number(batchInput.value);if(!Number.isInteger(val)||val<=0){alert('请输入大于0的数字！');return;}doBatchAdd(val);
+});
+function doBatchAdd(count){
+  let added=0;
+  for(let i=1;i<=TOTAL;i++){if(added>=count)break;if(!appData.boxes[i]){appData.boxes[i]={coin:0,star:0,time:getNowTimeStr()};added++;}}
+  saveData();renderGridPage();updateStats();batchModal.classList.remove('show');
+}
+
+/* 手动备份：下载包含全部当前数据、历史记录及设置的 JSON 文件 */
+$('exportBtn').addEventListener('click',()=>{
+  try{
+    const backup={app:'斗鱼星推荐打卡',formatVersion:1,exportedAt:new Date().toISOString(),data:appData};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    const date=getTodayStr();
+    a.href=url;a.download=`斗鱼星推荐备份_${date}.json`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    alert('备份文件已生成并开始下载。请妥善保存这个 JSON 文件！');
+  }catch(err){alert('备份失败：'+err.message);}
+});
+$('importBtn').addEventListener('click',()=>{
+  if(document.body.classList.contains('locked')){alert('请先解锁，再导入备份！');return;}
+  $('importFile').click();
+});
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+    const text=await file.text();const parsed=JSON.parse(text);const restored=normalizeData(parsed);
+    if(!confirm('导入备份会覆盖当前页面中的打卡、任务、账本和历史记录。确定继续吗？'))return;
+    /* 将恢复的数据视为今天正在使用的数据，避免旧备份被跨日逻辑立即清空 */
+    restored.lastDate=getTodayStr();
+    appData=restored;
+    currentPage=0;
+    document.body.classList.toggle('dark-mode',appData.isLight===false);
+    btnTheme.textContent=appData.isLight===false?'🌙':'🌞';
+    document.body.classList.toggle('locked',!!appData.isLocked);
+    btnLock.textContent=appData.isLocked?'🔒 已锁定':'🔓 解锁';
+    renderGridPage();updateStats();saveData();
+    alert('备份导入成功！数据已恢复。');
+  }catch(err){alert('导入失败：'+(err&&err.message?err.message:'文件无法读取，请选择有效的 JSON 备份文件。'));}
+  finally{e.target.value='';}
+});
+
+/* 初始化 */
+loadData();
+renderGridPage();
+updateStats();
+</script>
+</body>
+</html>
