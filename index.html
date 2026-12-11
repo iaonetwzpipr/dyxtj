@@ -252,11 +252,32 @@ function normalizeData(data){
   return clean;
 }
 function loadData(){
-  let data=null;
-  if(location.hash.length>1){try{data=JSON.parse(decodeURIComponent(location.hash.substring(1)));}catch(e){}}
-  if(!data&&window.name&&window.name.startsWith('DOUYU_')){try{data=JSON.parse(window.name.slice(6));}catch(e){}}
-  if(!data){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved)data=JSON.parse(saved);}catch(e){}}
-  if(data){try{appData=normalizeData(data);}catch(e){console.warn('读取旧数据失败',e);}}
+  let data=null,loadedFromLegacy=false;
+
+  /*
+   * 重要修复：
+   * localStorage 是每次操作都会更新的主存储。
+   * 旧版把 hash / window.name 放在前面，可能让页面链接里残留的旧快照
+   * 覆盖 localStorage 中较新的打卡进度（例如实际10包却恢复成19包）。
+   * 因此先读 localStorage，只有主存储不存在或损坏时才回退旧快照。
+   */
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved)data=JSON.parse(saved);
+  }catch(e){console.warn('读取本地最新数据失败',e);data=null;}
+
+  if(!data&&location.hash.length>1){
+    try{data=JSON.parse(decodeURIComponent(location.hash.substring(1)));loadedFromLegacy=!!data;}catch(e){}
+  }
+  if(!data&&window.name&&window.name.startsWith('DOUYU_')){
+    try{data=JSON.parse(window.name.slice(6));loadedFromLegacy=!!data;}catch(e){}
+  }
+
+  if(data){
+    try{appData=normalizeData(data);}
+    catch(e){console.warn('读取旧数据失败',e);appData={boxes:{},initialGold:0,finalGold:null,lastDate:'',isLocked:false,isLight:true,history:[],finishPromptShown:false,tasks:[]};}
+  }
+
   const today=getTodayStr();
   if(appData.lastDate!==today){
     const oldInitial=appData.initialGold||0;
@@ -264,6 +285,9 @@ function loadData(){
     if(hadData)archiveData();
     appData.boxes={};appData.tasks=[];appData.initialGold=oldInitial;appData.finalGold=null;
     appData.finishPromptShown=false;appData.lastDate=today;saveData();
+  }else if(loadedFromLegacy){
+    /* 旧快照仅在没有本地数据时用于迁移，随后写入主存储。 */
+    saveData();
   }
   if(appData.isLight===false){document.body.classList.add('dark-mode');btnTheme.textContent='🌙';}
   else{document.body.classList.remove('dark-mode');btnTheme.textContent='🌞';}
